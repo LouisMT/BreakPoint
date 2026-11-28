@@ -1,8 +1,4 @@
-/*
- * The table fills the screen above the control strip.
- * (For an iOS home screen bug that makes this too short at launch, see
- * utils/viewportBug.js.)
- */
+/* The table fills the screen above the control strip. */
 .app {
   display: flex;
   flex-direction: column;

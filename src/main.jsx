@@ -11,9 +11,6 @@ import './styles/tokens.css'
 import './styles/base.css'
 
 import { App } from './App.jsx'
-import { reloadIfLaunchedWithViewportBug } from './utils/viewportBug.js'
-
-reloadIfLaunchedWithViewportBug()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
