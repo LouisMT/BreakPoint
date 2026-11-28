@@ -1,5 +1,4 @@
 import { execSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -12,15 +11,12 @@ function gitCommit () {
   }
 }
 
-const { version } = JSON.parse(readFileSync('./package.json', 'utf8'))
-
 export default defineConfig({
   // GitHub Pages serves the app from https://louismt.github.io/BreakPoint/
   base: '/BreakPoint/',
   plugins: [react()],
   // Shown in Settings, so players can check they have the latest build.
   define: {
-    __APP_VERSION__: JSON.stringify(version),
     __APP_COMMIT__: JSON.stringify(gitCommit()),
     __APP_BUILT_AT__: JSON.stringify(new Date().toISOString())
   },

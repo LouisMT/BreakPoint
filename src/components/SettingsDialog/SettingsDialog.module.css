@@ -8,6 +8,7 @@
   background: var(--color-surface);
   color: var(--color-ink);
   box-shadow: var(--shadow-raised);
+  overflow: hidden; /* only the content area scrolls */
   -webkit-user-select: text;
   user-select: text;
 }
@@ -21,17 +22,31 @@
   background: var(--color-backdrop);
 }
 
+/* Header stays put; the content below it scrolls when it doesn't fit. */
+.layout {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+
+.header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
 .content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
   padding: var(--space-5);
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
 
 .title {

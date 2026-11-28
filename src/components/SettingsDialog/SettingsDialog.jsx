@@ -43,7 +43,7 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
 
   return (
     <dialog ref={dialogRef} className={styles.dialog} tabIndex={-1} onClose={onClose} onClick={closeOnBackdrop}>
-      <div className={styles.content}>
+      <div className={styles.layout}>
         <header className={styles.header}>
           <h2 className={styles.title}>Settings</h2>
           <button type="button" className={styles.close} onClick={onClose} aria-label="Close settings">
@@ -51,47 +51,49 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
           </button>
         </header>
 
-        <OptionGroup
-          name="preset"
-          legend="Trigger words"
-          options={WORD_PRESETS}
-          value={settings.presetId}
-          onChange={presetId => onChange({ presetId })}
-        />
+        <div className={styles.content}>
+          <OptionGroup
+            name="preset"
+            legend="Trigger words"
+            options={WORD_PRESETS}
+            value={settings.presetId}
+            onChange={presetId => onChange({ presetId })}
+          />
 
-        <OptionGroup
-          name="sensitivity"
-          legend="Sensitivity"
-          options={SENSITIVITY_LEVELS}
-          value={settings.sensitivityId}
-          onChange={sensitivityId => onChange({ sensitivityId })}
-        />
+          <OptionGroup
+            name="sensitivity"
+            legend="Sensitivity"
+            options={SENSITIVITY_LEVELS}
+            value={settings.sensitivityId}
+            onChange={sensitivityId => onChange({ sensitivityId })}
+          />
 
-        <section>
-          <h3 className={styles.subtitle}>Say</h3>
-          <dl className={styles.commands}>
-            {commandList(settings.presetId).map(({ phrase, effect }) => (
-              <div key={phrase} className={styles.command}>
-                <dt>“{phrase}”</dt>
-                <dd>{effect}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+          <section>
+            <h3 className={styles.subtitle}>Say</h3>
+            <dl className={styles.commands}>
+              {commandList(settings.presetId).map(({ phrase, effect }) => (
+                <div key={phrase} className={styles.command}>
+                  <dt>“{phrase}”</dt>
+                  <dd>{effect}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
-        {!isInstalledApp() && !canGoFullscreen() && (
-          <p className={styles.tip}>
-            <strong>Full screen on iPhone:</strong> tap Share, then “Add to Home Screen”,
-            and open BreakPoint from its icon.
-          </p>
-        )}
+          {!isInstalledApp() && !canGoFullscreen() && (
+            <p className={styles.tip}>
+              <strong>Full screen on iPhone:</strong> tap Share, then “Add to Home Screen”,
+              and open BreakPoint from its icon.
+            </p>
+          )}
 
-        <section className={styles.actions}>
-          <button type="button" className={styles.action} onClick={onSwapEnds}>Swap ends</button>
-          <button type="button" className={styles.dangerAction} onClick={onResetMatch}>Reset match</button>
-        </section>
+          <section className={styles.actions}>
+            <button type="button" className={styles.action} onClick={onSwapEnds}>Swap ends</button>
+            <button type="button" className={styles.dangerAction} onClick={onResetMatch}>Reset match</button>
+          </section>
 
-        <p className={styles.version}>{describeAppVersion()}</p>
+          <p className={styles.version}>{describeAppVersion()}</p>
+        </div>
       </div>
     </dialog>
   )
