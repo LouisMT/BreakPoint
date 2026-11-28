@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#123a6b">
+<title>Rally Tally voice test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sports scoreboard, calm and legible from two metres away
+   IDEA: the phone is a miniature table-tennis table seen from above
+   PICTURE: the score itself, drawn on the blue table with its white centre line and net
+   COLOUR and TYPE: table blue, chalk white, ball orange accent; Barlow Condensed numerals
+   LAYOUT: table first, start button below it, settings and the test log after */
+:root{color-scheme:light dark;--table:#1b4f8f;--table-d:#123a6b;--line:#f4f7fb;--ball:#ff7a1a;
+  --bg:light-dark(#eef2f7,#0b1524);--ink:light-dark(#0f1c2e,#e6edf6);--muted:light-dark(#55657a,#93a3b8);
+  --card:light-dark(#ffffff,#13233a);--rule:light-dark(#d5dde8,#24364f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(4vw,14px) 10px}
+h1{font:800 26px/1.05 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.01em}
+.pill{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.dot.on{background:#21c06b;box-shadow:0 0 0 4px rgb(33 192 107/.2)}.dot.warn{background:var(--ball)}
+.meter{width:70px;height:8px;border-radius:4px;background:var(--rule);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:#21c06b;transition:width .08s}
+main{padding:0 max(4vw,14px) 28px;max-width:900px;margin:0 auto}
+.table{position:relative;display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;
+  background:linear-gradient(160deg,var(--table),var(--table-d));border:4px solid var(--line);
+  box-shadow:0 14px 30px -12px rgb(10 30 60/.55);min-height:min(56vh,420px);user-select:none;-webkit-user-select:none}
+.table::before{content:"";position:absolute;left:4%;right:4%;top:50%;border-top:2px solid rgb(255 255 255/.55);pointer-events:none}
+.net{position:absolute;top:0;bottom:0;left:50%;width:6px;transform:translateX(-50%);
+  background:repeating-linear-gradient(0deg,#fff 0 3px,rgb(255 255 255/.35) 3px 6px);box-shadow:0 0 0 2px rgb(0 0 0/.15)}
+.side{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  color:#fff;border:0;background:none;font:inherit;cursor:pointer;padding:18px 8px;touch-action:manipulation}
+.side:focus-visible{outline:3px solid var(--ball);outline-offset:-6px}
+.who{font:600 clamp(17px,4.5vw,24px)/1.1 "Barlow Condensed",sans-serif;opacity:.9;text-align:center}
+.score{font:800 clamp(96px,30vw,220px)/.9 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.say{font-size:13px;opacity:.75}
+.serve{position:absolute;top:14px;width:16px;height:16px;border-radius:50%;background:var(--ball);
+  box-shadow:inset -3px -3px 0 rgb(0 0 0/.18);display:none}
+.side.serving .serve{display:block}
+.side.flash{animation:flash .6s ease-out}
+@keyframes flash{from{background:rgb(255 122 26/.55)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.side.flash{animation:none;background:rgb(255 122 26/.3)}}
+.banner{position:absolute;inset:auto 10px 10px;background:var(--ball);color:#1a0d00;border-radius:10px;
+  padding:10px 14px;font-weight:600;display:none;align-items:center;gap:10px;flex-wrap:wrap}
+.banner.show{display:flex}.banner button{margin-inline-start:auto}
+.go{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+button.btn{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--rule);background:var(--card);
+  color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
+button.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+button.primary{background:var(--ball);border-color:var(--ball);color:#1a0d00;flex:1 1 220px;font-size:18px}
+.note{color:var(--muted);font-size:14px;margin:0 0 6px}
+.cmds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 18px}
+.cmd{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.cmd b{font:800 20px/1.1 "Barlow Condensed",sans-serif;display:block}.cmd span{font-size:13px;color:var(--muted)}
+.cmd em{font-style:normal;float:inline-end;font:800 20px "Barlow Condensed";color:var(--ball)}
+h2{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:22px 0 8px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+select,input[type=text]{min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink);font:16px Barlow,sans-serif;padding:0 10px}
+label.f.chk{flex-direction:row;align-items:center;gap:10px;min-height:44px;color:var(--ink)}.chk input{width:22px;height:22px;flex:none}
+.stats{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;margin:4px 0 8px}
+.stats b{font:800 26px "Barlow Condensed",sans-serif}
+ol.log{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule);max-height:260px;overflow:auto}
+ol.log li{display:flex;gap:12px;padding:8px 2px;border-bottom:1px solid var(--rule);font-size:15px}
+ol.log time{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.log .x{color:var(--muted)}
+.err{background:#ffe3d1;color:#5a1d00;border-radius:10px;padding:10px 14px;display:none;margin-top:12px}
+.err.show{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rally Tally · voice test</h1>
+  <div class="pill" aria-live="polite"><span class="dot" id="dot"></span><span id="status">Not started</span><span class="meter" aria-hidden="true"><i id="lvl"></i></span></div>
+</header>
+<main>
+  <div class="table" id="table">
+    <button class="side" id="sideL" aria-label="Add a point for the left player"><span class="serve"></span><span class="who" id="nameL"></span><span class="score" id="scoreL">0</span><span class="say" id="sayL"></span></button>
+    <button class="side" id="sideR" aria-label="Add a point for the right player"><span class="serve"></span><span class="who" id="nameR"></span><span class="score" id="scoreR">0</span><span class="say" id="sayR"></span></button>
+    <div class="net" aria-hidden="true"></div>
+    <div class="banner" id="banner"><span id="bannerText"></span><button class="btn" id="nextGame">Next game</button></div>
+  </div>
+
+  <div class="go">
+    <button class="btn primary" id="start">Start listening</button>
+    <button class="btn" id="swap">Swap ends</button>
+    <button class="btn" id="reset">Reset game</button>
+  </div>
+  <p class="note">Put the phone on the table edge or next to the net, then say one of these. Tapping a half of the table also adds a point.</p>
+  <div class="cmds" id="cmds"></div>
+  <div class="err" id="err" role="alert"></div>
+
+  <h2>Settings</h2>
+  <div class="set">
+    <label class="f">Command words
+      <select id="words">
+        <option value="lr">Left / Right (sides of the phone)</option>
+        <option value="rb">Red / Black (bat colours)</option>
+      </select></label>
+    <label class="f">Sensitivity
+      <select id="sens">
+        <option value="low">Low: fewer false points</option>
+        <option value="normal" selected>Normal</option>
+        <option value="high">High: catches quieter calls</option>
+      </select></label>
+    <label class="f">Left player name<input type="text" id="pA" value="Player A" maxlength="20" autocomplete="off"></label>
+    <label class="f">Right player name<input type="text" id="pB" value="Player B" maxlength="20" autocomplete="off"></label>
+    <label class="f chk"><input type="checkbox" id="speak" checked> Read the score aloud after each command</label>
+  </div>
+
+  <h2>Test results</h2>
+  <p class="note">Each time you say a command and nothing happens, tap “Missed one”. That gives you a hit rate to compare word sets and sensitivity.</p>
+  <div class="stats"><span>Heard <b id="nHit">0</b></span><span>Missed <b id="nMiss">0</b></span><span>Hit rate <b id="rate">–</b></span>
+    <button class="btn" id="miss">Missed one</button><button class="btn" id="clearLog">Clear</button></div>
+  <ol class="log" id="log"></ol>
+</main>
+
+<script>
+{
+const PH = { LEFT:'L EH1 F T', RIGHT:'R AY1 T', RED:'R EH1 D', BLACK:'B L AE1 K', POINT:'P OY1 N T', CANCEL:'K AE1 N S AH0 L', UNDO:'AH0 N D UW1' }
+const SETS = { lr: ['LEFT', 'RIGHT'], rb: ['RED', 'BLACK'] }
+const SENS = { low: { threshold: .25, score: 1 }, normal: { threshold: .15, score: 2 }, high: { threshold: .08, score: 3 } }
+const $ = id => document.getElementById(id)
+const store = { get (k, d) { try { return localStorage.getItem(k) ?? d } catch { return d } }, set (k, v) { try { localStorage.setItem(k, v) } catch {} } }
+
+// ---- game state: players 0 and 1; leftIs says which player stands on the left
+const g = { pts: [0, 0], names: [store.get('pA', 'Player A'), store.get('pB', 'Player B')], leftIs: 0, firstServer: 0, history: [], over: false }
+$('pA').value = g.names[0]; $('pB').value = g.names[1]
+$('words').value = store.get('words', 'lr'); $('sens').value = store.get('sens', 'normal'); $('speak').checked = store.get('speak', '1') === '1'
+
+const sideWord = s => SETS[$('words').value][s].toLowerCase()
+function server () {
+  const n = g.pts[0] + g.pts[1]
+  const turns = n < 20 ? Math.floor(n / 2) : 10 + (n - 20)
+  return (g.firstServer + turns) % 2
+}
+function render () {
+  for (const s of [0, 1]) {
+    const p = s === 0 ? g.leftIs : 1 - g.leftIs, k = s === 0 ? 'L' : 'R'
+    $('name' + k).textContent = g.names[p]
+    $('score' + k).textContent = g.pts[p]
+    $('say' + k).textContent = '“' + sideWord(s) + ' point”'
+    $('side' + k).classList.toggle('serving', !g.over && server() === p)
+  }
+  const w = SETS[$('words').value].map(x => x.toLowerCase())
+  $('cmds').innerHTML = [[w[0] + ' point', '+1 left side'], [w[1] + ' point', '+1 right side'], [w[0] + ' cancel', 'undo left (or “' + w[0] + ' undo”)'], [w[1] + ' cancel', 'undo right (or “' + w[1] + ' undo”)']]
+    .map(([a, b]) => '<div class="cmd"><em data-c="' + a + '">0</em><b>' + a + '</b><span>' + b + '</span></div>').join('')
+  for (const el of document.querySelectorAll('.cmd em')) el.textContent = counts[el.dataset.c] || 0
+}
+function checkWin () {
+  const [a, b] = g.pts, hi = Math.max(a, b)
+  g.over = hi >= 11 && Math.abs(a - b) >= 2
+  $('banner').classList.toggle('show', g.over)
+  if (g.over) $('bannerText').textContent = 'Game to ' + g.names[a > b ? 0 : 1] + ', ' + Math.max(a, b) + '–' + Math.min(a, b)
+}
+function scoreText () {
+  const s = server(), o = 1 - s
+  if (g.over) return $('bannerText').textContent
+  return g.pts[s] + ' ' + g.pts[o] + (g.pts[0] === g.pts[1] && g.pts[0] >= 10 ? ', deuce' : '')
+}
+function speak (text) {
+  if (!$('speak').checked || !('speechSynthesis' in window)) return
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; speechSynthesis.speak(u) } catch {}
+}
+function addPoint (side, source) {
+  if (g.over) return
+  const p = side === 0 ? g.leftIs : 1 - g.leftIs
+  g.pts[p]++; g.history.push(p); checkWin(); render(); flash(side)
+  speak(scoreText())
+}
+function undo (side) {
+  const p = side === 0 ? g.leftIs : 1 - g.leftIs
+  const i = g.history.lastIndexOf(p)
+  if (i < 0) { speak('nothing to cancel'); return }
+  g.history.splice(i, 1); g.pts[p]--; checkWin(); render(); flash(side)
+  speak('cancelled. ' + scoreText())
+}
+function flash (side) { const el = $(side === 0 ? 'sideL' : 'sideR'); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash') }
+
+$('sideL').addEventListener('click', () => addPoint(0, 'tap'))
+$('sideR').addEventListener('click', () => addPoint(1, 'tap'))
+$('swap').addEventListener('click', () => { g.leftIs = 1 - g.leftIs; render(); speak(g.names[g.leftIs] + ' is now on the left') })
+$('reset').addEventListener('click', () => { g.pts = [0, 0]; g.history = []; checkWin(); render() })
+$('nextGame').addEventListener('click', () => { g.pts = [0, 0]; g.history = []; g.leftIs = 1 - g.leftIs; g.firstServer = 1 - g.firstServer; checkWin(); render(); speak('New game. Ends swapped') })
+for (const [id, i] of [['pA', 0], ['pB', 1]]) $(id).addEventListener('input', e => { g.names[i] = e.target.value.trim() || (i ? 'Player B' : 'Player A'); store.set(id, g.names[i]); render() })
+$('speak').addEventListener('change', e => store.set('speak', e.target.checked ? '1' : '0'))
+$('words').addEventListener('change', () => { store.set('words', $('words').value); render(); sendKeywords() })
+$('sens').addEventListener('change', () => { store.set('sens', $('sens').value); sendKeywords() })
+
+// ---- test log
+const counts = {}; let hits = 0, misses = 0
+function stats () { $('nHit').textContent = hits; $('nMiss').textContent = misses; $('rate').textContent = hits + misses ? Math.round(100 * hits / (hits + misses)) + '%' : '–' }
+function log (text, extra) {
+  const li = document.createElement('li'), t = document.createElement('time'), s = document.createElement('span')
+  t.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  s.textContent = text; li.append(t, s)
+  if (extra) { const x = document.createElement('span'); x.className = 'x'; x.textContent = extra; li.append(x) }
+  $('log').prepend(li)
+}
+$('miss').addEventListener('click', () => { misses++; stats(); log('Missed command', 'marked by you') })
+$('clearLog').addEventListener('click', () => { hits = misses = 0; for (const k in counts) delete counts[k]; $('log').textContent = ''; stats(); render() })
+
+// ---- keyword spotting
+let worker = null, ready = false, loading = null, ctx = null, stream = null, lastAccept = 0, wakeLock = null
+function keywords () {
+  const set = SETS[$('words').value], cfg = SENS[$('sens').value], t = w => PH[w].split(' ')
+  const out = []
+  set.forEach((w, s) => {
+    out.push({ label: s + ':point', ...cfg, matches: [{ tokens: [...t(w), ...t('POINT')] }] })
+    out.push({ label: s + ':cancel', ...cfg, matches: [{ tokens: [...t(w), ...t('CANCEL')] }, { tokens: [...t(w), ...t('UNDO')] }] })
+  })
+  return out
+}
+function sendKeywords () { if (ready) worker.postMessage({ type: 'keywords', keywords: keywords() }) }
+function setStatus (text, state) { $('status').textContent = text; $('dot').className = 'dot' + (state ? ' ' + state : '') }
+function showErr (m) { $('err').textContent = m; $('err').classList.add('show') }
+
+function onHit (label) {
+  const now = performance.now()
+  const [s, cmd] = label.split(':'), side = +s
+  const phrase = sideWord(side) + ' ' + cmd
+  if (now - lastAccept < 1200) { log('Ignored repeat: “' + phrase + '”', 'within 1.2 s'); return }
+  lastAccept = now; hits++; counts[phrase] = (counts[phrase] || 0) + 1; stats()
+  log('Heard “' + phrase + '”')
+  cmd === 'point' ? addPoint(side, 'voice') : undo(side)
+}
+
+function startWorker () {
+  return new Promise((resolve, reject) => {
+    worker = new Worker('worker.js', { type: 'module' })
+    worker.onmessage = ({ data }) => {
+      if (data.type === 'progress') setStatus('Loading model ' + data.done + '/' + data.total, 'warn')
+      else if (data.type === 'ready') { ready = true; resolve() }
+      else if (data.type === 'hit') onHit(data.label)
+      else if (data.type === 'error') { showErr('Speech engine error: ' + data.message); reject(new Error(data.message)) }
+    }
+    worker.onerror = e => { showErr('Could not start the speech engine: ' + (e.message || 'worker error')); reject(e) }
+    worker.postMessage({ type: 'init', modelBase: new URL('model/', location.href).href, keywords: keywords() })
+  })
+}
+
+async function keepAwake () {
+  try { if ('wakeLock' in navigator) { wakeLock = await navigator.wakeLock.request('screen'); return true } } catch {}
+  return false
+}
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !ctx) return
+  await keepAwake()
+  if (ctx.state !== 'running') { setStatus('Paused: tap Start listening', 'warn'); $('start').textContent = 'Resume listening' }
+})
+
+async function start () {
+  $('err').classList.remove('show')
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance('')) } catch {} // unlocks speech on iOS
+  if (ctx && ctx.state !== 'running') { try { await ctx.resume() } catch {} }
+  if (ctx && ctx.state === 'running' && stream && stream.active) { setStatus('Listening', 'on'); $('start').textContent = 'Listening…'; return }
+  $('start').disabled = true
+  if (ctx) { try { ctx.onstatechange = null; ctx.close() } catch {} ctx = null }
+  if (stream) { for (const tr of stream.getTracks()) { tr.onended = null; tr.stop() } stream = null }
+  try {
+    if (!window.isSecureContext) throw new Error('This page must be opened over https:// for the microphone to work.')
+    setStatus('Asking for microphone…', 'warn')
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    ctx = new (window.AudioContext || window.webkitAudioContext)()
+    await ctx.resume()
+    if (!ready) { setStatus('Loading model…', 'warn'); await (loading ||= startWorker()) }
+    const src = ctx.createMediaStreamSource(stream)
+    const feed = (samples, peak) => {
+      $('lvl').style.width = Math.min(100, Math.round(peak * 160)) + '%'
+      worker.postMessage({ type: 'audio', samples, sampleRate: ctx.sampleRate }, [samples.buffer])
+    }
+    if (ctx.audioWorklet) {
+      await ctx.audioWorklet.addModule('mic-worklet.js')
+      const node = new AudioWorkletNode(ctx, 'mic')
+      node.port.onmessage = ({ data }) => feed(data.samples, data.peak)
+      const mute = ctx.createGain(); mute.gain.value = 0 // keeps the graph running in every browser
+      src.connect(node); node.connect(mute); mute.connect(ctx.destination)
+    } else {
+      const node = ctx.createScriptProcessor(4096, 1, 1)
+      node.onaudioprocess = e => { const d = new Float32Array(e.inputBuffer.getChannelData(0)); let p = 0; for (let i = 0; i < d.length; i++) { const v = d[i]; d[i] = v > 1 ? 1 : v < -1 ? -1 : (v === v ? v : 0); p = Math.max(p, Math.abs(d[i])) } feed(d, p) }
+      const mute = ctx.createGain(); mute.gain.value = 0
+      src.connect(node); node.connect(mute); mute.connect(ctx.destination)
+    }
+    ctx.onstatechange = () => { if (ctx.state !== 'running') { setStatus('Paused: tap Start listening', 'warn'); $('start').textContent = 'Resume listening' } }
+    for (const tr of stream.getAudioTracks()) tr.onended = () => { setStatus('Microphone stopped: tap Start listening', 'warn'); $('start').textContent = 'Resume listening'; stream = null; ctx.close(); ctx = null }
+    const awake = await keepAwake()
+    setStatus('Listening' + (awake ? '' : ' (screen may still dim)'), 'on')
+    $('start').textContent = 'Listening…'
+    log('Started listening', awake ? 'screen kept on' : 'screen wake lock not available')
+  } catch (e) {
+    setStatus('Not listening', 'warn')
+    showErr(e.name === 'NotAllowedError' ? 'Microphone access was refused. Allow it for this site in Settings › Safari › Microphone, then reload.' : (e.message || String(e)))
+  } finally { $('start').disabled = false }
+}
+$('start').addEventListener('click', start)
+
+checkWin(); render(); stats()
+setStatus('Loading model…', 'warn')
+loading = startWorker().then(() => { if (!ctx) setStatus('Ready: tap Start listening', '') }, () => { loading = null; setStatus('Model failed to load', 'warn') })
+}
+</script>
+</body>
+</html>
