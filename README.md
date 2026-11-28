@@ -15,10 +15,19 @@ Live: https://louismt.github.io/BreakPoint/
 | "red cancel"    | removes red's last point              |
 | "yellow cancel" | removes yellow's last point           |
 
-The words can be switched to "left point / right point" in Settings. Red / Yellow
-with "goal" is the default because it was recognised most reliably when tested
-with synthetic voices in noise ("left" in particular is often missed). Tapping
-a half of the screen also adds a point.
+Settings has four trigger word sets, ordered by how reliably they were
+recognised when tested with synthetic voices in noise:
+
+| Set                  | Commands                                   |
+| -------------------- | ------------------------------------------ |
+| Red / Yellow · goal  | "red goal", "yellow goal", "red cancel"…   |
+| Red / Yellow · score | "red score", "yellow score", "red cancel"… |
+| Left / Right · point | "left point", "right point", "left cancel"… |
+| Fire / Ice · point   | "fire point", "ice point", "fire cancel"…  |
+
+All sets use two-word commands: single words were missed more often and
+triggered on chat like "ready" or "yellow card". Tapping a half of the screen
+also adds a point.
 
 ## Development
 

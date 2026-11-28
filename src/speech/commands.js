@@ -2,50 +2,61 @@
  * Voice command definitions.
  *
  * The keyword model does not understand text, only phonemes (ARPAbet, as in
- * the model's en.phone dictionary). Every word used in a command is listed
- * here with one or more pronunciations. The first is the standard one; the
- * others cover common accents, mostly Dutch-accented English:
- *   red    → "ret"   (Dutch speakers say a final d as t)
- *   yellow → "yella", and a stressed final o
- *   goal   → shorter vowel ("gall"), and a hard Dutch g ("kole")
- *   cancel → "kencel", and a clearer final syllable
- * Every combination of a side word's and a command word's pronunciations is
- * accepted, so a phrase with 2 × 3 variants gives 6 matches.
+ * the model's en.phone dictionary). Every word used in a command is listed here.
  */
-const PRONUNCIATIONS = {
-  LEFT: ['L EH1 F T'],
-  RIGHT: ['R AY1 T'],
-  RED: ['R EH1 D', 'R EH1 T'],
-  YELLOW: ['Y EH1 L OW0', 'Y EH1 L OW1', 'Y EH1 L AH0'],
-  POINT: ['P OY1 N T'],
-  GOAL: ['G OW1 L', 'G AO1 L', 'K OW1 L'],
-  CANCEL: ['K AE1 N S AH0 L', 'K EH1 N S AH0 L', 'K AE1 N S EH0 L'],
-  UNDO: ['AH0 N D UW1']
+const PHONEMES = {
+  RED: 'R EH1 D',
+  YELLOW: 'Y EH1 L OW0',
+  LEFT: 'L EH1 F T',
+  RIGHT: 'R AY1 T',
+  FIRE: 'F AY1 ER0',
+  ICE: 'AY1 S',
+  GOAL: 'G OW1 L',
+  SCORE: 'S K AO1 R',
+  POINT: 'P OY1 N T',
+  CANCEL: 'K AE1 N S AH0 L',
+  UNDO: 'AH0 N D UW1'
 }
 
 /** What a command does, independent of the words used to say it. */
 export const COMMAND = { POINT: 'point', CANCEL: 'cancel' }
 
 /**
- * Word presets. A command is always "<side word> <command word>", e.g. "red goal".
- * Side word index 0 is the left side of the phone.
+ * Trigger word sets. A command is always "<side word> <command word>", e.g.
+ * "red goal". Side word index 0 is the left side of the phone.
  *
- * Red / Yellow with "goal" was the most reliable combination in testing with
- * synthetic voices in noise; "left" in particular is often missed.
+ * Every set follows the usual wake word advice: two words (single words were
+ * missed more often and fired on chat such as "ready" or "yellow card"), at
+ * least six sounds, and words that rarely come up at the table. They are
+ * ordered by how reliably they were recognised in testing with synthetic
+ * voices in noise. Longer or more "distinctive" words (tiger/lion, home/away,
+ * north/south, sun/moon) did worse with this small model and were left out.
  */
 export const WORD_PRESETS = {
-  redYellow: {
-    label: 'Red / Yellow',
-    description: 'Most reliable. Red is on the left',
+  redYellowGoal: {
+    label: 'Red / Yellow · goal',
+    description: 'Most reliable. Say “red goal” or “yellow cancel”. Red is on the left.',
     sideWords: ['RED', 'YELLOW'],
     commandWords: { [COMMAND.POINT]: ['GOAL'], [COMMAND.CANCEL]: ['CANCEL'] }
   },
-  leftRight: {
-    label: 'Left / Right',
-    description: 'Sides as seen from the phone',
+  redYellowScore: {
+    label: 'Red / Yellow · score',
+    description: 'Say “red score” or “yellow cancel”. Red is on the left.',
+    sideWords: ['RED', 'YELLOW'],
+    commandWords: { [COMMAND.POINT]: ['SCORE'], [COMMAND.CANCEL]: ['CANCEL'] }
+  },
+  leftRightPoint: {
+    label: 'Left / Right · point',
+    description: 'Say “left point” or “right cancel”. Sides as seen from the phone.',
     sideWords: ['LEFT', 'RIGHT'],
     // "undo" is accepted too, but "cancel" is recognised more reliably.
     commandWords: { [COMMAND.POINT]: ['POINT'], [COMMAND.CANCEL]: ['CANCEL', 'UNDO'] }
+  },
+  fireIcePoint: {
+    label: 'Fire / Ice · point',
+    description: 'Say “fire point” or “ice cancel”. Fire is on the left.',
+    sideWords: ['FIRE', 'ICE'],
+    commandWords: { [COMMAND.POINT]: ['POINT'], [COMMAND.CANCEL]: ['CANCEL'] }
   }
 }
 
@@ -59,12 +70,7 @@ export const SENSITIVITY_LEVELS = {
   high: { label: 'High', description: 'Recommended', threshold: 0.08, score: 3 }
 }
 
-/** All token sequences for a two-word phrase: every pronunciation of the first word with every one of the second. */
-function phraseTokenVariants (firstWord, secondWord) {
-  return PRONUNCIATIONS[firstWord].flatMap(first =>
-    PRONUNCIATIONS[secondWord].map(second => `${first} ${second}`.split(' '))
-  )
-}
+const toTokens = words => words.flatMap(word => PHONEMES[word].split(' '))
 
 /** The lower-case word a player says for a side, e.g. "red". */
 export function sideWord (presetId, side) {
@@ -90,9 +96,7 @@ export function buildKeywords (presetId, sensitivityId) {
       label: `${side}:${command}`,
       threshold,
       score,
-      matches: commandWords[command]
-        .flatMap(word => phraseTokenVariants(sideWordText, word))
-        .map(tokens => ({ tokens }))
+      matches: commandWords[command].map(word => ({ tokens: toTokens([sideWordText, word]) }))
     }))
   )
 }

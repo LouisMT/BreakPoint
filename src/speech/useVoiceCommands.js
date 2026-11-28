@@ -64,10 +64,9 @@ export function useVoiceCommands ({ presetId, sensitivityId, onCommand }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Swap in new keywords when the preset or sensitivity changes.
+  // Swap in new keywords when the preset or sensitivity changes, also while the model is still loading.
   useEffect(() => {
-    const spotter = spotterRef.current
-    if (spotter?.isReady) spotter.setKeywords(buildKeywords(presetId, sensitivityId))
+    spotterRef.current?.setKeywords(buildKeywords(presetId, sensitivityId))
   }, [presetId, sensitivityId])
 
   const start = useCallback(() => micRef.current.start(), [])

@@ -4,6 +4,7 @@ import { describeAppVersion } from '../../utils/appVersion.js'
 import { canGoFullscreen, isInstalledApp } from '../../utils/fullscreen.js'
 import { CloseIcon } from '../icons.jsx'
 import { OptionGroup } from '../OptionGroup/OptionGroup.jsx'
+import { SelectField } from '../SelectField/SelectField.jsx'
 import styles from './SettingsDialog.module.css'
 
 /** The four phrases for the chosen preset, for the help list. */
@@ -52,9 +53,8 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
         </header>
 
         <div className={styles.content}>
-          <OptionGroup
-            name="preset"
-            legend="Trigger words"
+          <SelectField
+            label="Trigger words"
             options={WORD_PRESETS}
             value={settings.presetId}
             onChange={presetId => onChange({ presetId })}

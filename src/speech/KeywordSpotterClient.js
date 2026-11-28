@@ -11,6 +11,7 @@ export class KeywordSpotterClient {
     this.onDetection = onDetection
     this.onProgress = onProgress
     this.isReady = false
+    this.pendingKeywords = null // keywords chosen while the model was still loading
     this.worker = new Worker(new URL('./keywordSpotter.worker.js', import.meta.url), { type: 'module' })
   }
 
@@ -26,6 +27,7 @@ export class KeywordSpotterClient {
             break
           case 'ready':
             this.isReady = true
+            this.applyPendingKeywords()
             resolve()
             break
           case 'detection':
@@ -41,8 +43,19 @@ export class KeywordSpotterClient {
     })
   }
 
+  /** Changes what to listen for. Before the model is ready, the latest choice is kept and applied once it is. */
   setKeywords (keywords) {
+    if (!this.isReady) {
+      this.pendingKeywords = keywords
+      return
+    }
     this.worker.postMessage({ type: 'keywords', keywords })
+  }
+
+  applyPendingKeywords () {
+    if (!this.pendingKeywords) return
+    this.worker.postMessage({ type: 'keywords', keywords: this.pendingKeywords })
+    this.pendingKeywords = null
   }
 
   /** Hands a chunk of audio to the worker. The samples buffer is transferred, not copied. */

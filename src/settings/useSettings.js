@@ -10,17 +10,25 @@ const SETTINGS_VERSION = 2
 
 const DEFAULT_SETTINGS = {
   version: SETTINGS_VERSION,
-  presetId: 'redYellow',
+  presetId: 'redYellowGoal',
   sensitivityId: 'high'
+}
+
+/** Presets that were renamed, so a saved choice survives the rename. */
+const RENAMED_PRESETS = {
+  redYellow: 'redYellowGoal',
+  leftRight: 'leftRightPoint'
 }
 
 /** Ignores stored values that no longer exist, and settings saved before the current defaults. */
 function sanitize (stored) {
   if (stored?.version !== SETTINGS_VERSION) return DEFAULT_SETTINGS
 
+  const presetId = RENAMED_PRESETS[stored.presetId] ?? stored.presetId
+
   return {
     version: SETTINGS_VERSION,
-    presetId: stored.presetId in WORD_PRESETS ? stored.presetId : DEFAULT_SETTINGS.presetId,
+    presetId: presetId in WORD_PRESETS ? presetId : DEFAULT_SETTINGS.presetId,
     sensitivityId: stored.sensitivityId in SENSITIVITY_LEVELS ? stored.sensitivityId : DEFAULT_SETTINGS.sensitivityId
   }
 }
