@@ -1,16 +1,10 @@
 /*
  * The table fills the screen above the control strip.
- *
- * The height comes from --app-height, set by useAppHeight(), because iOS home
- * screen apps sometimes report a too-small viewport (see utils/appHeight.js).
- * 100dvh is the fallback until the first measurement.
+ * (For an iOS home screen bug that makes this too short at launch, see
+ * utils/viewportBug.js.)
  */
 .app {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--app-height, 100dvh);
   display: flex;
   flex-direction: column;
+  height: 100dvh;
 }
