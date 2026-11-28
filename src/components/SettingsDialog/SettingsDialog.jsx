@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { SENSITIVITY_LEVELS, WORD_PRESETS, sideWord } from '../../speech/commands.js'
+import { canGoFullscreen, isInstalledApp } from '../../utils/fullscreen.js'
 import { CloseIcon } from '../icons.jsx'
 import { OptionGroup } from '../OptionGroup/OptionGroup.jsx'
 import './SettingsDialog.css'
@@ -69,6 +70,13 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
             ))}
           </dl>
         </section>
+
+        {!isInstalledApp() && !canGoFullscreen() && (
+          <p className="settings__tip">
+            <strong>Full screen on iPhone:</strong> tap Share, then “Add to Home Screen”,
+            and open BreakPoint from its icon. Safari can't hide its bars any other way.
+          </p>
+        )}
 
         <section className="settings__actions">
           <button type="button" className="button" onClick={onSwapEnds}>Swap ends</button>

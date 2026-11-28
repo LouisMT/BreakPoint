@@ -55,6 +55,14 @@ src/
 public/model/                 keyword spotting model
 ```
 
+### Full screen
+
+Tapping the microphone also enters full screen on Android, iPad and desktop.
+Safari on iPhone can't put a web page in full screen, so on iPhone add
+BreakPoint to the home screen (Share › Add to Home Screen) and open it from
+there: it then runs without the browser bars. The icons are drawn by
+`scripts/generate-icons.py`.
+
 ### Why no sound?
 
 On iOS, playing any sound from a web page interrupts microphone capture. All

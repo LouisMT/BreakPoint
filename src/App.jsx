@@ -11,6 +11,7 @@ import { useWakeLock } from './hooks/useWakeLock.js'
 import { useSettings } from './settings/useSettings.js'
 import { COMMAND, sideWord } from './speech/commands.js'
 import { useVoiceCommands } from './speech/useVoiceCommands.js'
+import { enterFullscreen } from './utils/fullscreen.js'
 
 const TOAST_DURATION_MS = 2000
 
@@ -61,7 +62,15 @@ export function App () {
 
   useWakeLock(voice.isListening)
 
-  const toggleListening = () => (voice.isListening ? voice.stop() : voice.start())
+  const toggleListening = () => {
+    if (voice.isListening) {
+      voice.stop()
+      return
+    }
+    // Both need the same tap: browsers only allow full screen and the microphone after a user gesture.
+    enterFullscreen()
+    voice.start()
+  }
 
   const handleSwapEnds = () => {
     swapEnds()
