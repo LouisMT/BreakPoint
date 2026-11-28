@@ -11,6 +11,11 @@
   user-select: text;
 }
 
+/* The dialog takes focus when it opens; it needs no ring of its own. */
+.settings:focus {
+  outline: none;
+}
+
 .settings[open] {
   animation: rise-in var(--duration-quick) ease-out;
 }

@@ -24,7 +24,12 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
   // Keep the native <dialog> in step with the `open` prop.
   useEffect(() => {
     const dialog = dialogRef.current
-    if (open && !dialog.open) dialog.showModal()
+    if (open && !dialog.open) {
+      dialog.showModal()
+      // Browsers focus the first button (close) by default, which draws a focus ring on it.
+      // Focusing the dialog itself avoids that, and Tab still reaches every control.
+      dialog.focus()
+    }
     if (!open && dialog.open) dialog.close()
   }, [open])
 
@@ -34,7 +39,7 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
   }
 
   return (
-    <dialog ref={dialogRef} className="settings" onClose={onClose} onClick={closeOnBackdrop}>
+    <dialog ref={dialogRef} className="settings" tabIndex={-1} onClose={onClose} onClick={closeOnBackdrop}>
       <div className="settings__panel">
         <header className="settings__header">
           <h2 className="settings__title">Settings</h2>
@@ -74,7 +79,7 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
         {!isInstalledApp() && !canGoFullscreen() && (
           <p className="settings__tip">
             <strong>Full screen on iPhone:</strong> tap Share, then “Add to Home Screen”,
-            and open BreakPoint from its icon. Safari can't hide its bars any other way.
+            and open BreakPoint from its icon.
           </p>
         )}
 
