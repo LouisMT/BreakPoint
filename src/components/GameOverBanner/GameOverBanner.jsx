@@ -1,12 +1,12 @@
-import './GameOverBanner.css'
+import styles from './GameOverBanner.module.css'
 
 /** Shown over the net when a game is won. */
 export function GameOverBanner ({ winnerWord, winnerScore, loserScore, onNextGame }) {
   return (
-    <div className="game-over" role="status">
-      <p className="game-over__title">{winnerWord} wins</p>
-      <p className="game-over__score">{winnerScore}–{loserScore}</p>
-      <button type="button" className="button button--primary" onClick={onNextGame}>
+    <div className={styles.banner} role="status">
+      <p className={styles.title}>{winnerWord} wins</p>
+      <p className={styles.score}>{winnerScore}–{loserScore}</p>
+      <button type="button" className={styles.nextGame} onClick={onNextGame}>
         Next game · swap ends
       </button>
     </div>

@@ -1,4 +1,12 @@
-import './PlayerPanel.css'
+import { classNames } from '../../utils/classNames.js'
+import styles from './PlayerPanel.module.css'
+
+/** Class names for each kind of feedback: [score animation, colour flash]. */
+const FEEDBACK_STYLES = {
+  point: [styles.scorePoint, styles.flashPoint],
+  cancel: [styles.scoreCancel, styles.flashCancel],
+  refused: [styles.scoreRefused, styles.flashRefused]
+}
 
 /**
  * One half of the table: the side's trigger word, its score and its games won.
@@ -8,23 +16,23 @@ import './PlayerPanel.css'
  * re-mounts the animated elements, so the animation replays every time.
  */
 export function PlayerPanel ({ side, word, score, gamesWon, hasBall, feedback, onTap }) {
-  const sideClass = side === 0 ? 'panel--left' : 'panel--right'
+  const [scoreAnimation, flashStyle] = feedback ? FEEDBACK_STYLES[feedback.kind] : []
 
   return (
-    <button type="button" className={`panel ${sideClass}`} onClick={onTap}
-      aria-label={`${word}: ${score} points. Tap to add a point.`}>
+    <button type="button" className={classNames(styles.panel, side === 0 ? styles.left : styles.right)}
+      onClick={onTap} aria-label={`${word}: ${score} points. Tap to add a point.`}>
 
-      <span className="panel__header">
-        <span className="panel__word">{word}</span>
-        {hasBall && <span className="panel__ball" title="Has the ball" />}
-        <span className="panel__games">Games {gamesWon}</span>
+      <span className={styles.header}>
+        <span>{word}</span>
+        {hasBall && <span className={styles.ball} title="Has the ball" />}
+        <span className={styles.games}>Games {gamesWon}</span>
       </span>
 
-      <span key={feedback?.id} className={`panel__score ${feedback ? `panel__score--${feedback.kind}` : ''}`}>
+      <span key={feedback?.id} className={classNames(styles.score, scoreAnimation)}>
         {score}
       </span>
 
-      {feedback && <span key={`flash-${feedback.id}`} className={`panel__flash panel__flash--${feedback.kind}`} />}
+      {feedback && <span key={`flash-${feedback.id}`} className={flashStyle} />}
     </button>
   )
 }

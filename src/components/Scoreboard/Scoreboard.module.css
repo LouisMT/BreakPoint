@@ -10,7 +10,7 @@
   background: var(--color-table-edge);
 }
 
-.scoreboard__net {
+.net {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -27,7 +27,7 @@
     flex-direction: column;
   }
 
-  .scoreboard__net {
+  .net {
     top: 50%;
     bottom: auto;
     left: 0;

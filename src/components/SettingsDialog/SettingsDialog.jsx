@@ -3,7 +3,7 @@ import { COMMAND, SENSITIVITY_LEVELS, WORD_PRESETS, sideWord, spokenPhrase } fro
 import { canGoFullscreen, isInstalledApp } from '../../utils/fullscreen.js'
 import { CloseIcon } from '../icons.jsx'
 import { OptionGroup } from '../OptionGroup/OptionGroup.jsx'
-import './SettingsDialog.css'
+import styles from './SettingsDialog.module.css'
 
 /** The four phrases for the chosen preset, for the help list. */
 function commandList (presetId) {
@@ -41,11 +41,11 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
   }
 
   return (
-    <dialog ref={dialogRef} className="settings" tabIndex={-1} onClose={onClose} onClick={closeOnBackdrop}>
-      <div className="settings__panel">
-        <header className="settings__header">
-          <h2 className="settings__title">Settings</h2>
-          <button type="button" className="button settings__close" onClick={onClose} aria-label="Close settings">
+    <dialog ref={dialogRef} className={styles.dialog} tabIndex={-1} onClose={onClose} onClick={closeOnBackdrop}>
+      <div className={styles.content}>
+        <header className={styles.header}>
+          <h2 className={styles.title}>Settings</h2>
+          <button type="button" className={styles.close} onClick={onClose} aria-label="Close settings">
             <CloseIcon />
           </button>
         </header>
@@ -67,10 +67,10 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
         />
 
         <section>
-          <h3 className="settings__subtitle">Say</h3>
-          <dl className="settings__commands">
+          <h3 className={styles.subtitle}>Say</h3>
+          <dl className={styles.commands}>
             {commandList(settings.presetId).map(({ phrase, effect }) => (
-              <div key={phrase} className="settings__command">
+              <div key={phrase} className={styles.command}>
                 <dt>“{phrase}”</dt>
                 <dd>{effect}</dd>
               </div>
@@ -79,15 +79,15 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
         </section>
 
         {!isInstalledApp() && !canGoFullscreen() && (
-          <p className="settings__tip">
+          <p className={styles.tip}>
             <strong>Full screen on iPhone:</strong> tap Share, then “Add to Home Screen”,
             and open BreakPoint from its icon.
           </p>
         )}
 
-        <section className="settings__actions">
-          <button type="button" className="button" onClick={onSwapEnds}>Swap ends</button>
-          <button type="button" className="button button--danger" onClick={onResetMatch}>Reset match</button>
+        <section className={styles.actions}>
+          <button type="button" className={styles.action} onClick={onSwapEnds}>Swap ends</button>
+          <button type="button" className={styles.dangerAction} onClick={onResetMatch}>Reset match</button>
         </section>
       </div>
     </dialog>

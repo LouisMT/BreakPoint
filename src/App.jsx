@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import './App.css'
+import styles from './App.module.css'
 import { ControlBar } from './components/ControlBar/ControlBar.jsx'
 import { GameOverBanner } from './components/GameOverBanner/GameOverBanner.jsx'
 import { Scoreboard } from './components/Scoreboard/Scoreboard.jsx'
@@ -84,7 +84,7 @@ export function App () {
   }
 
   return (
-    <div className="app">
+    <div className={styles.app}>
       <Scoreboard game={game} presetId={settings.presetId} feedback={feedback} onTapSide={scorePoint} />
 
       {gameWinner !== null && (

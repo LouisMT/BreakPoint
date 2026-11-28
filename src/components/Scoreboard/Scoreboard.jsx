@@ -1,7 +1,7 @@
 import { ballHolder, playerOnSide } from '../../game/scoring.js'
 import { sideWord } from '../../speech/commands.js'
 import { PlayerPanel } from '../PlayerPanel/PlayerPanel.jsx'
-import './Scoreboard.css'
+import styles from './Scoreboard.module.css'
 
 const SIDES = [0, 1]
 
@@ -10,7 +10,7 @@ export function Scoreboard ({ game, presetId, feedback, onTapSide }) {
   const playerWithBall = ballHolder(game)
 
   return (
-    <main className="scoreboard">
+    <main className={styles.scoreboard}>
       {SIDES.map(side => {
         const player = playerOnSide(game, side)
         return (
@@ -26,7 +26,7 @@ export function Scoreboard ({ game, presetId, feedback, onTapSide }) {
           />
         )
       })}
-      <div className="scoreboard__net" aria-hidden="true" />
+      <div className={styles.net} aria-hidden="true" />
     </main>
   )
 }

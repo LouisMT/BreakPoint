@@ -1,0 +1,64 @@
+.mic {
+  composes: glassButton from '../../styles/controls.module.css';
+}
+
+/* Each tone sets the colour of the icon and the lit bars */
+.live { --mic-tone: var(--color-live); }
+.waiting { --mic-tone: var(--color-warning); }
+.error { --mic-tone: var(--color-cancel); }
+
+.off {
+  composes: breathe from '../../styles/animations.module.css';
+  --mic-tone: var(--color-line);
+}
+
+/* Two classes, so this reliably beats the border from glassButton */
+.mic.off {
+  border-color: var(--color-ball);
+}
+
+.mic svg {
+  color: var(--mic-tone);
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+}
+
+.bar {
+  width: 5px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.25);
+  transition: background var(--duration-quick);
+}
+
+/* Bars get taller from left to right, like a signal meter */
+.bar:nth-child(1) { height: 30%; }
+.bar:nth-child(2) { height: 45%; }
+.bar:nth-child(3) { height: 60%; }
+.bar:nth-child(4) { height: 80%; }
+.bar:nth-child(5) { height: 100%; }
+
+.barLit {
+  composes: bar;
+  background: var(--mic-tone);
+}
+
+.text {
+  white-space: nowrap;
+}
+
+.textWaiting {
+  composes: text;
+  composes: breatheFast from '../../styles/animations.module.css';
+}
+
+/* On narrow screens the green icon and the bars already say "listening". */
+@media (max-width: 480px) {
+  .live .text {
+    display: none;
+  }
+}

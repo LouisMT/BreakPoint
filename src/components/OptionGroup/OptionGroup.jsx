@@ -1,4 +1,5 @@
-import './OptionGroup.css'
+import controls from '../../styles/controls.module.css'
+import styles from './OptionGroup.module.css'
 
 /**
  * A set of radio buttons shown as tappable cards.
@@ -12,22 +13,22 @@ import './OptionGroup.css'
  */
 export function OptionGroup ({ name, legend, options, value, onChange }) {
   return (
-    <fieldset className="option-group">
-      <legend className="option-group__legend">{legend}</legend>
+    <fieldset className={styles.group}>
+      <legend className={styles.legend}>{legend}</legend>
 
-      <div className="option-group__options">
+      <div className={styles.options}>
         {Object.entries(options).map(([id, option]) => (
-          <label key={id} className="option-group__option">
+          <label key={id} className={styles.option}>
             <input
               type="radio"
-              className="visually-hidden"
+              className={controls.visuallyHidden}
               name={name}
               value={id}
               checked={value === id}
               onChange={() => onChange(id)}
             />
-            <span className="option-group__label">{option.label}</span>
-            {option.description && <span className="option-group__description">{option.description}</span>}
+            <span className={styles.label}>{option.label}</span>
+            {option.description && <span className={styles.description}>{option.description}</span>}
           </label>
         ))}
       </div>

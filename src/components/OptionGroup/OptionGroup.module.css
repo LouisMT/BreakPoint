@@ -1,22 +1,22 @@
-.option-group {
+.group {
   margin: 0;
   padding: 0;
   border: 0;
 }
 
-.option-group__legend {
+.legend {
   padding: 0;
   margin-bottom: var(--space-2);
   font-weight: 600;
 }
 
-.option-group__options {
+.options {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: var(--space-2);
 }
 
-.option-group__option {
+.option {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -28,26 +28,26 @@
   cursor: pointer;
 }
 
-.option-group__option:has(input:checked) {
+.option:has(input:checked) {
   border-color: var(--color-ball);
   background: var(--color-surface);
 }
 
-.option-group__option:has(input:focus-visible) {
+.option:has(input:focus-visible) {
   outline: 3px solid var(--color-ball);
   outline-offset: 2px;
 }
 
-.option-group__label {
-  font-weight: 600;
-}
-
-.option-group__label,
-.option-group__description {
+.label,
+.description {
   overflow-wrap: break-word; /* never let a long word run outside the card */
 }
 
-.option-group__description {
+.label {
+  font-weight: 600;
+}
+
+.description {
   color: var(--color-ink-muted);
   font-size: var(--text-small);
   line-height: 1.3;

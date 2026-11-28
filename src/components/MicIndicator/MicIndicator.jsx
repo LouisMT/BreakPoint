@@ -1,7 +1,8 @@
 import { MIC_STATUS } from '../../speech/MicrophoneCapture.js'
 import { MODEL_STATUS } from '../../speech/useVoiceCommands.js'
+import { classNames } from '../../utils/classNames.js'
 import { MicIcon, MicOffIcon } from '../icons.jsx'
-import './MicIndicator.css'
+import styles from './MicIndicator.module.css'
 
 const BAR_COUNT = 5
 // Speech peaks are usually well below full scale, so the bars are boosted.
@@ -25,19 +26,19 @@ export function MicIndicator ({ micStatus, modelStatus, level, isListening, onTo
   const litBars = Math.round(Math.min(1, level * LEVEL_GAIN) * BAR_COUNT)
 
   return (
-    <button type="button" className={`glass-button mic mic--${tone}`} onClick={onToggle}
+    <button type="button" className={classNames(styles.mic, styles[tone])} onClick={onToggle}
       aria-pressed={isListening} aria-label={isListening ? 'Stop listening' : 'Start listening'}>
       {isListening ? <MicIcon /> : <MicOffIcon />}
 
       {isListening && (
-        <span className="mic__bars" aria-hidden="true">
+        <span className={styles.bars} aria-hidden="true">
           {Array.from({ length: BAR_COUNT }, (_, i) => (
-            <span key={i} className={`mic__bar ${i < litBars ? 'mic__bar--lit' : ''}`} />
+            <span key={i} className={i < litBars ? styles.barLit : styles.bar} />
           ))}
         </span>
       )}
 
-      <span className="mic__text" aria-live="polite">{text}</span>
+      <span className={tone === 'waiting' ? styles.textWaiting : styles.text} aria-live="polite">{text}</span>
     </button>
   )
 }

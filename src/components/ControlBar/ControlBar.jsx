@@ -1,7 +1,8 @@
 import { SettingsIcon } from '../icons.jsx'
 import { MicIndicator } from '../MicIndicator/MicIndicator.jsx'
 import { Toast } from '../Toast/Toast.jsx'
-import './ControlBar.css'
+import controls from '../../styles/controls.module.css'
+import styles from './ControlBar.module.css'
 
 /**
  * The strip below the table: messages on the left, controls at the bottom right.
@@ -9,7 +10,7 @@ import './ControlBar.css'
  */
 export function ControlBar ({ voice, message, onToggleListening, onOpenSettings }) {
   return (
-    <nav className="control-bar" aria-label="Controls">
+    <nav className={styles.controlBar} aria-label="Controls">
       <Toast message={message} />
       <MicIndicator
         micStatus={voice.micStatus}
@@ -18,7 +19,7 @@ export function ControlBar ({ voice, message, onToggleListening, onOpenSettings 
         isListening={voice.isListening}
         onToggle={onToggleListening}
       />
-      <button type="button" className="glass-button" onClick={onOpenSettings} aria-label="Settings">
+      <button type="button" className={controls.glassButton} onClick={onOpenSettings} aria-label="Settings">
         <SettingsIcon />
       </button>
     </nav>

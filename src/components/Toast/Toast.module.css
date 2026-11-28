@@ -7,7 +7,8 @@
   overflow: hidden;
 }
 
-.toast__text {
+.text {
+  composes: riseIn from '../../styles/animations.module.css';
   padding-inline-start: calc(var(--safe-left) + var(--space-2));
   color: var(--color-line);
   font-weight: 600;
@@ -18,11 +19,10 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  animation: rise-in var(--duration-quick) ease-out;
 }
 
 @media (max-width: 480px) {
-  .toast__text {
+  .text {
     font-size: var(--text-body);
   }
 }

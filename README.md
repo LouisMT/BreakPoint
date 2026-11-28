@@ -47,15 +47,25 @@ src/
     micWorklet.js             AudioWorklet that chunks the mic audio
     KeywordSpotterClient.js   talks to the worker
     keywordSpotter.worker.js  runs sherpa-onnx keyword spotting in WebAssembly
-  hooks/                      small reusable hooks (wake lock, storage, toasts)
-  components/                 one folder per component, each with its own CSS
+  hooks/                      small reusable hooks (wake lock, storage, timed messages)
+  utils/                      class name joining, full screen helpers
+  components/                 one folder per component, each with its own CSS module
   styles/
-    tokens.css                every colour, size and timing
-    base.css                  page defaults
-    controls.css              shared button styles
-    animations.css            shared keyframes
+    tokens.css                every colour, size and timing (global)
+    base.css                  page defaults (global)
+    controls.module.css       shared buttons, reused with `composes`
+    animations.module.css     shared animations, reused with `composes`
 public/model/                 keyword spotting model
 ```
+
+### Styling
+
+Every component styles itself with a CSS module (`*.module.css`). Only the design
+tokens and page defaults are global. Shared buttons and animations live in
+`styles/controls.module.css` and `styles/animations.module.css`, and components
+pull them in with `composes`. A component never overrides a property that a
+composed class sets (the winner would depend on stylesheet order); it adds a
+variant to the shared module instead.
 
 ### Full screen
 

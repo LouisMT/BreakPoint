@@ -1,0 +1,76 @@
+/*
+ * Shared animations, as classes. CSS modules rename keyframes per file, so
+ * components reuse these classes with `composes` instead of naming keyframes:
+ *   .scorePoint { composes: pop from '../../styles/animations.module.css'; }
+ *
+ * The app never plays sound (it would interrupt the microphone on iOS), so
+ * every confirmation is visual.
+ */
+
+/* A colour wash that fades out */
+.flash {
+  animation: flash var(--duration-flash) ease-out;
+}
+
+@keyframes flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+/* The element grows and settles */
+.pop {
+  animation: pop var(--duration-flash) ease-out;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* The element shakes side to side */
+.shake {
+  animation: shake calc(var(--duration-flash) * 0.6) ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6%); }
+  40% { transform: translateX(6%); }
+  60% { transform: translateX(-4%); }
+  80% { transform: translateX(4%); }
+}
+
+/* Slow breathing, for things waiting on the player */
+.breathe {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+/* Faster breathing, for things in progress */
+.breatheFast {
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* Slides up into place */
+.riseIn {
+  animation: rise-in var(--duration-quick) ease-out;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Movement is dropped for people who ask for less motion; fades remain. */
+@media (prefers-reduced-motion: reduce) {
+  .pop,
+  .shake,
+  .riseIn {
+    animation: none;
+  }
+}

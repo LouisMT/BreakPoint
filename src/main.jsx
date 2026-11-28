@@ -6,10 +6,9 @@ import '@fontsource/barlow/600.css'
 import '@fontsource/barlow-condensed/600.css'
 import '@fontsource/barlow-condensed/800.css'
 
+// Global styles: design tokens and page defaults. Everything else is a CSS module.
 import './styles/tokens.css'
 import './styles/base.css'
-import './styles/controls.css'
-import './styles/animations.css'
 
 import { App } from './App.jsx'
 

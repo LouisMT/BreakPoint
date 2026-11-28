@@ -1,6 +1,9 @@
 /*
- * Shared controls. Components combine these classes instead of styling their
- * own buttons.
+ * Shared controls. Components reuse these with `composes`, e.g.
+ *   .close { composes: iconButton from '../../styles/controls.module.css'; }
+ *
+ * A component must not override a property that a composed class sets:
+ * which rule wins would depend on stylesheet order. Add a variant here instead.
  */
 
 /* Text button, used in dialogs and banners */
@@ -20,19 +23,41 @@
   touch-action: manipulation;
 }
 
-.button--primary {
+.buttonPrimary {
+  composes: button;
   border-color: var(--color-ball);
   background: var(--color-ball);
   color: var(--color-ball-ink);
 }
 
-.button--danger {
+.buttonDanger {
+  composes: button;
   border-color: var(--color-cancel);
   color: var(--color-cancel);
 }
 
-/* Round button that floats on top of the table */
-.glass-button {
+/* For use on light accent backgrounds, such as the orange game-over banner */
+.buttonDark {
+  composes: button;
+  border-color: var(--color-ball-ink);
+  background: var(--color-ball-ink);
+  color: var(--color-line);
+}
+
+/* Square button that holds only an icon */
+.iconButton {
+  composes: button;
+  width: var(--touch-target);
+  padding: 0;
+}
+
+.iconButton svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Round button on the dark control strip */
+.glassButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -51,8 +76,18 @@
   touch-action: manipulation;
 }
 
-.glass-button svg {
+.glassButton svg {
   width: 24px;
   height: 24px;
   flex: none;
+}
+
+/* Hidden on screen, still read by screen readers and usable by keyboard */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
