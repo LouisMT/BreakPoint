@@ -58,10 +58,3 @@ export function reloadIfLaunchedWithViewportBug () {
     location.reload()
   }, CHECK_AFTER_LAUNCH_MS)
 }
-
-/** The raw numbers, shown in Settings to help diagnose layout problems. */
-export function describeViewport () {
-  const { width, height } = window.screen
-  const visualHeight = Math.round(window.visualViewport?.height ?? window.innerHeight)
-  return `Screen ${width}×${height} · window ${window.innerWidth}×${window.innerHeight} · visible ${visualHeight}`
-}
