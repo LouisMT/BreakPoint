@@ -8,15 +8,17 @@ Live: https://louismt.github.io/BreakPoint/
 
 ## Voice commands
 
-| Say            | Does                               |
-| -------------- | ---------------------------------- |
-| "left point"   | +1 for the left side               |
-| "right point"  | +1 for the right side              |
-| "left cancel"  | removes the left side's last point (also "left undo")  |
-| "right cancel" | removes the right side's last point (also "right undo") |
+| Say             | Does                                  |
+| --------------- | ------------------------------------- |
+| "red goal"      | +1 for red (the left side)            |
+| "yellow goal"   | +1 for yellow (the right side)        |
+| "red cancel"    | removes red's last point              |
+| "yellow cancel" | removes yellow's last point           |
 
-The words can be switched to "red / black" in Settings. Tapping a half of the
-screen also adds a point.
+The words can be switched to "left point / right point" in Settings. Red / Yellow
+with "goal" is the default because it was recognised most reliably when tested
+with synthetic voices in noise ("left" in particular is often missed). Tapping
+a half of the screen also adds a point.
 
 ## Development
 

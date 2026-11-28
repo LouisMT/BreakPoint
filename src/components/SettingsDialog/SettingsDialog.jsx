@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { SENSITIVITY_LEVELS, WORD_PRESETS, sideWord } from '../../speech/commands.js'
+import { COMMAND, SENSITIVITY_LEVELS, WORD_PRESETS, sideWord, spokenPhrase } from '../../speech/commands.js'
 import { canGoFullscreen, isInstalledApp } from '../../utils/fullscreen.js'
 import { CloseIcon } from '../icons.jsx'
 import { OptionGroup } from '../OptionGroup/OptionGroup.jsx'
@@ -7,14 +7,16 @@ import './SettingsDialog.css'
 
 /** The four phrases for the chosen preset, for the help list. */
 function commandList (presetId) {
-  const left = sideWord(presetId, 0)
-  const right = sideWord(presetId, 1)
-  return [
-    { phrase: `${left} point`, effect: `+1 for ${left}` },
-    { phrase: `${right} point`, effect: `+1 for ${right}` },
-    { phrase: `${left} cancel`, effect: `Undo ${left}'s last point` },
-    { phrase: `${right} cancel`, effect: `Undo ${right}'s last point` }
-  ]
+  const sides = [0, 1]
+  const effects = {
+    [COMMAND.POINT]: word => `+1 for ${word}`,
+    [COMMAND.CANCEL]: word => `Undo ${word}'s last point`
+  }
+
+  return Object.values(COMMAND).flatMap(command => sides.map(side => ({
+    phrase: spokenPhrase(presetId, side, command),
+    effect: effects[command](sideWord(presetId, side))
+  })))
 }
 
 /** Popup with the voice settings and match actions. */

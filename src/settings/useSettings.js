@@ -1,24 +1,35 @@
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { SENSITIVITY_LEVELS, WORD_PRESETS } from '../speech/commands.js'
 
+/**
+ * Bump this when the defaults change in a way every player should get,
+ * even if they saved other settings before.
+ *   2: Red / Yellow with "goal", and High sensitivity, became the defaults.
+ */
+const SETTINGS_VERSION = 2
+
 const DEFAULT_SETTINGS = {
-  presetId: 'leftRight',
-  sensitivityId: 'normal'
+  version: SETTINGS_VERSION,
+  presetId: 'redYellow',
+  sensitivityId: 'high'
 }
 
-/** Ignores stored values that no longer exist, e.g. after a preset is renamed. */
-function sanitize (settings) {
+/** Ignores stored values that no longer exist, and settings saved before the current defaults. */
+function sanitize (stored) {
+  if (stored?.version !== SETTINGS_VERSION) return DEFAULT_SETTINGS
+
   return {
-    presetId: settings.presetId in WORD_PRESETS ? settings.presetId : DEFAULT_SETTINGS.presetId,
-    sensitivityId: settings.sensitivityId in SENSITIVITY_LEVELS ? settings.sensitivityId : DEFAULT_SETTINGS.sensitivityId
+    version: SETTINGS_VERSION,
+    presetId: stored.presetId in WORD_PRESETS ? stored.presetId : DEFAULT_SETTINGS.presetId,
+    sensitivityId: stored.sensitivityId in SENSITIVITY_LEVELS ? stored.sensitivityId : DEFAULT_SETTINGS.sensitivityId
   }
 }
 
 export function useSettings () {
   const [stored, setStored] = useLocalStorage('breakpoint.settings', DEFAULT_SETTINGS)
-  const settings = sanitize({ ...DEFAULT_SETTINGS, ...stored })
+  const settings = sanitize(stored)
 
-  const updateSettings = changes => setStored(current => ({ ...current, ...changes }))
+  const updateSettings = changes => setStored({ ...settings, ...changes })
 
   return [settings, updateSettings]
 }

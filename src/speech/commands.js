@@ -8,16 +8,37 @@ const PHONEMES = {
   LEFT: 'L EH1 F T',
   RIGHT: 'R AY1 T',
   RED: 'R EH1 D',
-  BLACK: 'B L AE1 K',
+  YELLOW: 'Y EH1 L OW0',
   POINT: 'P OY1 N T',
+  GOAL: 'G OW1 L',
   CANCEL: 'K AE1 N S AH0 L',
   UNDO: 'AH0 N D UW1'
 }
 
-/** Which word names each side of the table. Index 0 is the left side. */
+/** What a command does, independent of the words used to say it. */
+export const COMMAND = { POINT: 'point', CANCEL: 'cancel' }
+
+/**
+ * Word presets. A command is always "<side word> <command word>", e.g. "red goal".
+ * Side word index 0 is the left side of the phone.
+ *
+ * Red / Yellow with "goal" was the most reliable combination in testing with
+ * synthetic voices in noise; "left" in particular is often missed.
+ */
 export const WORD_PRESETS = {
-  leftRight: { label: 'Left / Right', description: 'Sides as seen from the phone', sideWords: ['LEFT', 'RIGHT'] },
-  redBlack: { label: 'Red / Black', description: 'Bat colours, red on the left', sideWords: ['RED', 'BLACK'] }
+  redYellow: {
+    label: 'Red / Yellow',
+    description: 'Most reliable. Red is on the left',
+    sideWords: ['RED', 'YELLOW'],
+    commandWords: { [COMMAND.POINT]: ['GOAL'], [COMMAND.CANCEL]: ['CANCEL'] }
+  },
+  leftRight: {
+    label: 'Left / Right',
+    description: 'Sides as seen from the phone',
+    sideWords: ['LEFT', 'RIGHT'],
+    // "undo" is accepted too, but "cancel" is recognised more reliably.
+    commandWords: { [COMMAND.POINT]: ['POINT'], [COMMAND.CANCEL]: ['CANCEL', 'UNDO'] }
+  }
 }
 
 /**
@@ -26,17 +47,21 @@ export const WORD_PRESETS = {
  */
 export const SENSITIVITY_LEVELS = {
   low: { label: 'Low', description: 'Fewest false points', threshold: 0.25, score: 1 },
-  normal: { label: 'Normal', description: 'Recommended', threshold: 0.15, score: 2 },
-  high: { label: 'High', description: 'Catches quieter calls', threshold: 0.08, score: 3 }
+  normal: { label: 'Normal', description: 'Balanced', threshold: 0.15, score: 2 },
+  high: { label: 'High', description: 'Recommended', threshold: 0.08, score: 3 }
 }
-
-export const COMMAND = { POINT: 'point', CANCEL: 'cancel' }
 
 const toTokens = words => words.flatMap(word => PHONEMES[word].split(' '))
 
-/** The lower-case word a player says for a side, e.g. "left". */
+/** The lower-case word a player says for a side, e.g. "red". */
 export function sideWord (presetId, side) {
   return WORD_PRESETS[presetId].sideWords[side].toLowerCase()
+}
+
+/** The main phrase for a command, as players should say it, e.g. "red goal". */
+export function spokenPhrase (presetId, side, command) {
+  const preset = WORD_PRESETS[presetId]
+  return `${preset.sideWords[side]} ${preset.commandWords[command][0]}`.toLowerCase()
 }
 
 /**
@@ -44,24 +69,17 @@ export function sideWord (presetId, side) {
  * detection can be turned back into a side and a command with parseLabel().
  */
 export function buildKeywords (presetId, sensitivityId) {
-  const { sideWords } = WORD_PRESETS[presetId]
+  const { sideWords, commandWords } = WORD_PRESETS[presetId]
   const { threshold, score } = SENSITIVITY_LEVELS[sensitivityId]
 
-  return sideWords.flatMap((word, side) => [
-    {
-      label: `${side}:${COMMAND.POINT}`,
+  return sideWords.flatMap((sideWordText, side) =>
+    Object.values(COMMAND).map(command => ({
+      label: `${side}:${command}`,
       threshold,
       score,
-      matches: [{ tokens: toTokens([word, 'POINT']) }]
-    },
-    {
-      label: `${side}:${COMMAND.CANCEL}`,
-      threshold,
-      score,
-      // "undo" is accepted too, but "cancel" is recognised more reliably.
-      matches: [{ tokens: toTokens([word, 'CANCEL']) }, { tokens: toTokens([word, 'UNDO']) }]
-    }
-  ])
+      matches: commandWords[command].map(word => ({ tokens: toTokens([sideWordText, word]) }))
+    }))
+  )
 }
 
 export function parseLabel (label) {

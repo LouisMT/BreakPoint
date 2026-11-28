@@ -9,7 +9,7 @@ import { useGame } from './game/useGame.js'
 import { useTimedMessage } from './hooks/useTimedMessage.js'
 import { useWakeLock } from './hooks/useWakeLock.js'
 import { useSettings } from './settings/useSettings.js'
-import { COMMAND, sideWord } from './speech/commands.js'
+import { COMMAND, sideWord, spokenPhrase } from './speech/commands.js'
 import { useVoiceCommands } from './speech/useVoiceCommands.js'
 import { enterFullscreen } from './utils/fullscreen.js'
 
@@ -49,7 +49,7 @@ export function App () {
   }
 
   const handleVoiceCommand = ({ side, command }) => {
-    showToast(`“${wordFor(side)} ${command}”`)
+    showToast(`“${spokenPhrase(settings.presetId, side, command)}”`)
     if (command === COMMAND.POINT) scorePoint(side)
     else cancelLastPoint(side)
   }
