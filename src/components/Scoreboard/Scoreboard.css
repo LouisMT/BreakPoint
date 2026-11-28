@@ -3,8 +3,8 @@
  * Portrait: the halves stack, left on top, net running across.
  */
 .scoreboard {
-  position: fixed;
-  inset: 0;
+  position: relative;
+  flex: 1;
   display: flex;
   flex-direction: row;
   background: var(--color-table-edge);

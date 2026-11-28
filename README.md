@@ -35,7 +35,7 @@ Every push to `main` builds the app and deploys it to GitHub Pages
 src/
   App.jsx                     wires game, settings and voice together
   game/
-    scoring.js                pure table tennis rules (points, serve, winner)
+    scoring.js                pure table tennis rules (points, ball, winner)
     useGame.js                game state, saved in localStorage
   settings/useSettings.js     trigger words and sensitivity, saved in localStorage
   speech/

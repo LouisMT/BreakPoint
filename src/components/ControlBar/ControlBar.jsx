@@ -1,11 +1,16 @@
 import { SettingsIcon } from '../icons.jsx'
 import { MicIndicator } from '../MicIndicator/MicIndicator.jsx'
+import { Toast } from '../Toast/Toast.jsx'
 import './ControlBar.css'
 
-/** The small floating controls along the bottom edge, centred on the net. */
-export function ControlBar ({ voice, onToggleListening, onOpenSettings }) {
+/**
+ * The strip below the table: messages on the left, controls at the bottom right.
+ * Nothing here covers the score.
+ */
+export function ControlBar ({ voice, message, onToggleListening, onOpenSettings }) {
   return (
     <nav className="control-bar" aria-label="Controls">
+      <Toast message={message} />
       <MicIndicator
         micStatus={voice.micStatus}
         modelStatus={voice.modelStatus}

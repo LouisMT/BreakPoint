@@ -49,3 +49,10 @@
 .mic__text {
   white-space: nowrap;
 }
+
+/* On narrow screens the green icon and the bars already say "listening". */
+@media (max-width: 480px) {
+  .mic--live .mic__text {
+    display: none;
+  }
+}

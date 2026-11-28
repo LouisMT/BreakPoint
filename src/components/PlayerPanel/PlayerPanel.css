@@ -22,7 +22,7 @@
   background: linear-gradient(200deg, var(--color-table-left), var(--color-table-right));
 }
 
-/* Side word, serve marker and games won, along the top edge */
+/* Side word, ball marker and games won, along the top edge */
 .panel__header {
   position: absolute;
   inset: calc(var(--safe-top) + var(--space-3)) calc(var(--safe-right) + var(--space-4)) auto calc(var(--safe-left) + var(--space-4));
@@ -37,7 +37,7 @@
   letter-spacing: 0.04em;
 }
 
-.panel__serve {
+.panel__ball {
   width: 0.7em;
   height: 0.7em;
   border-radius: 50%;

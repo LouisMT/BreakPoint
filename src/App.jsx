@@ -1,9 +1,9 @@
 import { useState } from 'react'
+import './App.css'
 import { ControlBar } from './components/ControlBar/ControlBar.jsx'
 import { GameOverBanner } from './components/GameOverBanner/GameOverBanner.jsx'
 import { Scoreboard } from './components/Scoreboard/Scoreboard.jsx'
 import { SettingsDialog } from './components/SettingsDialog/SettingsDialog.jsx'
-import { Toast } from './components/Toast/Toast.jsx'
 import { canCancel, playerOnSide, winner } from './game/scoring.js'
 import { useGame } from './game/useGame.js'
 import { useTimedMessage } from './hooks/useTimedMessage.js'
@@ -49,7 +49,7 @@ export function App () {
   }
 
   const handleVoiceCommand = ({ side, command }) => {
-    showToast(`Heard “${wordFor(side)} ${command}”`)
+    showToast(`“${wordFor(side)} ${command}”`)
     if (command === COMMAND.POINT) scorePoint(side)
     else cancelLastPoint(side)
   }
@@ -84,7 +84,7 @@ export function App () {
   }
 
   return (
-    <>
+    <div className="app">
       <Scoreboard game={game} presetId={settings.presetId} feedback={feedback} onTapSide={scorePoint} />
 
       {gameWinner !== null && (
@@ -96,7 +96,12 @@ export function App () {
         />
       )}
 
-      <ControlBar voice={voice} onToggleListening={toggleListening} onOpenSettings={() => setSettingsOpen(true)} />
+      <ControlBar
+        voice={voice}
+        message={toast}
+        onToggleListening={toggleListening}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
 
       <SettingsDialog
         open={settingsOpen}
@@ -107,7 +112,6 @@ export function App () {
         onResetMatch={handleResetMatch}
       />
 
-      <Toast message={toast} />
-    </>
+    </div>
   )
 }

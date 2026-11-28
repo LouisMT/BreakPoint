@@ -1,0 +1,6 @@
+/* The table fills the screen above the control strip. */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}

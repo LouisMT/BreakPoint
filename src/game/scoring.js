@@ -12,8 +12,7 @@ export const initialGame = {
   scores: [0, 0], // indexed by player
   history: [], // players who won each point, in order, so a point can be cancelled
   gamesWon: [0, 0],
-  playerOnLeft: 0,
-  firstServer: 0
+  playerOnLeft: 0
 }
 
 export function playerOnSide (game, side) {
@@ -28,14 +27,13 @@ export function winner (game) {
   return a > b ? 0 : 1
 }
 
-/** Serve changes every two points, and every point once both reach 10. */
-export function server (game) {
-  const pointsPlayed = game.scores[0] + game.scores[1]
-  const deuceStart = (POINTS_TO_WIN - 1) * 2
-  const serviceTurns = pointsPlayed < deuceStart
-    ? Math.floor(pointsPlayed / 2)
-    : (POINTS_TO_WIN - 1) + (pointsPlayed - deuceStart)
-  return (game.firstServer + serviceTurns) % 2
+/**
+ * The ball goes to whoever won the last point. Because this is read from the
+ * point history, cancelling a point hands the ball back automatically.
+ * Returns null before the first point of a game.
+ */
+export function ballHolder (game) {
+  return game.history.length > 0 ? game.history[game.history.length - 1] : null
 }
 
 export function canCancel (game, side) {
@@ -67,7 +65,7 @@ export function swapEnds (game) {
   return { ...game, playerOnLeft: 1 - game.playerOnLeft }
 }
 
-/** Starts the next game: the winner's tally goes up, players change ends and the other player serves first. */
+/** Starts the next game: the winner's tally goes up and the players change ends. */
 export function nextGame (game) {
   const gameWinner = winner(game)
   const gamesWon = [...game.gamesWon]
@@ -76,7 +74,6 @@ export function nextGame (game) {
   return {
     ...initialGame,
     gamesWon,
-    playerOnLeft: 1 - game.playerOnLeft,
-    firstServer: 1 - game.firstServer
+    playerOnLeft: 1 - game.playerOnLeft
   }
 }

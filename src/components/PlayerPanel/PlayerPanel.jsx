@@ -7,7 +7,7 @@ import './PlayerPanel.css'
  * ({ id, kind: 'point' | 'cancel' | 'refused' }). Using its id as a React key
  * re-mounts the animated elements, so the animation replays every time.
  */
-export function PlayerPanel ({ side, word, score, gamesWon, isServing, feedback, onTap }) {
+export function PlayerPanel ({ side, word, score, gamesWon, hasBall, feedback, onTap }) {
   const sideClass = side === 0 ? 'panel--left' : 'panel--right'
 
   return (
@@ -16,7 +16,7 @@ export function PlayerPanel ({ side, word, score, gamesWon, isServing, feedback,
 
       <span className="panel__header">
         <span className="panel__word">{word}</span>
-        {isServing && <span className="panel__serve" title="Serving" />}
+        {hasBall && <span className="panel__ball" title="Has the ball" />}
         <span className="panel__games">Games {gamesWon}</span>
       </span>
 

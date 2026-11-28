@@ -1,4 +1,4 @@
-import { playerOnSide, server, winner } from '../../game/scoring.js'
+import { ballHolder, playerOnSide } from '../../game/scoring.js'
 import { sideWord } from '../../speech/commands.js'
 import { PlayerPanel } from '../PlayerPanel/PlayerPanel.jsx'
 import './Scoreboard.css'
@@ -7,8 +7,7 @@ const SIDES = [0, 1]
 
 /** The full-screen table: left and right halves with the net between them. */
 export function Scoreboard ({ game, presetId, feedback, onTapSide }) {
-  const gameIsOver = winner(game) !== null
-  const servingPlayer = server(game)
+  const playerWithBall = ballHolder(game)
 
   return (
     <main className="scoreboard">
@@ -21,7 +20,7 @@ export function Scoreboard ({ game, presetId, feedback, onTapSide }) {
             word={sideWord(presetId, side)}
             score={game.scores[player]}
             gamesWon={game.gamesWon[player]}
-            isServing={!gameIsOver && servingPlayer === player}
+            hasBall={playerWithBall === player}
             feedback={feedback?.side === side ? feedback : null}
             onTap={() => onTapSide(side)}
           />

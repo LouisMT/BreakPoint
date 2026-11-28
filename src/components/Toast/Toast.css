@@ -1,19 +1,28 @@
+/* Fills the free space at the left of the control strip. */
 .toast {
-  position: fixed;
-  top: calc(var(--safe-top) + var(--space-3));
-  /* Centred with margins, not transform, so the rise-in animation can use transform freely. */
-  left: 0;
-  right: 0;
-  width: fit-content;
-  margin-inline: auto;
-  z-index: 20;
-  max-width: calc(100vw - var(--space-6));
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-round);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  box-shadow: var(--shadow-raised);
+  flex: 1;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  overflow: hidden;
+}
+
+.toast__text {
+  padding-inline-start: calc(var(--safe-left) + var(--space-2));
+  color: var(--color-line);
   font-weight: 600;
-  text-align: center;
+  font-size: var(--text-large);
+  line-height: 1.15;
+  /* Long messages wrap onto a second line rather than being cut off. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   animation: rise-in var(--duration-quick) ease-out;
+}
+
+@media (max-width: 480px) {
+  .toast__text {
+    font-size: var(--text-body);
+  }
 }
