@@ -1,0 +1,37 @@
+/*
+ * Shared animations. The app never plays sound (it would interrupt the
+ * microphone on iOS), so every confirmation is visual.
+ */
+
+/* A side won a point: the half lights up orange and fades back */
+@keyframes flash-point {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+/* The score number grows and settles */
+@keyframes pop {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+/* A point was cancelled: the number shakes side to side */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6%); }
+  40% { transform: translateX(6%); }
+  60% { transform: translateX(-4%); }
+  80% { transform: translateX(4%); }
+}
+
+/* Slow breathing, for things waiting on the player */
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -1,0 +1,69 @@
+/*
+ * Design tokens: every colour, size and timing used by the app.
+ * Components refer to these variables instead of hard-coded values.
+ */
+:root {
+  /* Table */
+  --color-table-left: #1c5aa6;
+  --color-table-right: #164a8a;
+  --color-table-edge: #0b2240;
+  --color-line: #f5f8fc;
+
+  /* Accents */
+  --color-ball: #ff7a1a;
+  --color-ball-ink: #1f0e00;
+  --color-cancel: #e5384b;
+  --color-live: #22c46e;
+  --color-warning: #ffb020;
+
+  /* Surfaces (dialogs, buttons on the table) */
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef2f7;
+  --color-ink: #0f1c2e;
+  --color-ink-muted: #5a6a80;
+  --color-border: #d3dbe6;
+  --color-glass: rgb(8 24 48 / 0.85);
+  --color-glass-border: rgb(255 255 255 / 0.22);
+  --color-backdrop: rgb(4 12 24 / 0.6);
+
+  /* Type */
+  --font-score: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --font-ui: 'Barlow', system-ui, sans-serif;
+  --text-small: 14px;
+  --text-body: 16px;
+  --text-large: 20px;
+  --text-title: 28px;
+
+  /* Shape and spacing */
+  --radius-small: 10px;
+  --radius-large: 18px;
+  --radius-round: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --touch-target: 48px;
+  --shadow-raised: 0 10px 30px -10px rgb(0 0 0 / 0.5);
+
+  /* Safe areas for phones with notches and home indicators */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Motion */
+  --duration-flash: 900ms;
+  --duration-quick: 150ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface: #13233a;
+    --color-surface-muted: #1b2f4b;
+    --color-ink: #e8eef6;
+    --color-ink-muted: #9aabc0;
+    --color-border: #2a3f5c;
+  }
+}

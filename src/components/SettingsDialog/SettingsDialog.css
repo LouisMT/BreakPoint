@@ -1,0 +1,89 @@
+.settings {
+  width: min(520px, calc(100vw - var(--space-5)));
+  max-height: calc(100dvh - var(--space-5) - var(--safe-top) - var(--safe-bottom));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-large);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-raised);
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.settings[open] {
+  animation: rise-in var(--duration-quick) ease-out;
+}
+
+.settings::backdrop {
+  background: var(--color-backdrop);
+}
+
+.settings__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.settings__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings__title {
+  margin: 0;
+  font-family: var(--font-score);
+  font-size: var(--text-title);
+  line-height: 1;
+}
+
+.settings__subtitle {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-body);
+}
+
+.settings__close {
+  padding: 0;
+  width: var(--touch-target);
+}
+
+.settings__close svg {
+  width: 22px;
+  height: 22px;
+}
+
+.settings__commands {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.settings__command {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settings__command dt {
+  font-weight: 600;
+}
+
+.settings__command dd {
+  margin: 0;
+  color: var(--color-ink-muted);
+  text-align: end;
+}
+
+.settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.settings__actions .button {
+  flex: 1 1 140px;
+}
