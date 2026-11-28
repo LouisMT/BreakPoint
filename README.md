@@ -75,6 +75,11 @@ BreakPoint to the home screen (Share › Add to Home Screen) and open it from
 there: it then runs without the browser bars. The icons are drawn by
 `scripts/generate-icons.py`.
 
+The home screen app uses an opaque status bar. The translucent one makes iOS 26
+end the app one status bar short of the bottom of the screen (WebKit bug 301108)
+and blur the top of the page. iOS only reads this setting when the app is added
+to the home screen, so after changing it, remove and re-add the app.
+
 ### Why no sound?
 
 On iOS, playing any sound from a web page interrupts microphone capture. All
