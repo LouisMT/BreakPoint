@@ -36,8 +36,13 @@ export function ballHolder (game) {
   return game.history.length > 0 ? game.history[game.history.length - 1] : null
 }
 
-export function canCancel (game, side) {
-  return game.history.includes(playerOnSide(game, side))
+/** Which side a player is on right now: 0 (left) or 1 (right). */
+export function sideOfPlayer (game, player) {
+  return player === game.playerOnLeft ? 0 : 1
+}
+
+export function canCancel (game) {
+  return game.history.length > 0
 }
 
 export function addPoint (game, side) {
@@ -49,16 +54,14 @@ export function addPoint (game, side) {
   return { ...game, scores, history: [...game.history, player] }
 }
 
-/** Removes the most recent point won by the player on this side. */
-export function cancelPoint (game, side) {
-  const player = playerOnSide(game, side)
-  const index = game.history.lastIndexOf(player)
-  if (index === -1) return game
+/** Removes the most recent point, whichever player won it. */
+export function cancelLastPoint (game) {
+  if (!canCancel(game)) return game
 
+  const player = game.history[game.history.length - 1]
   const scores = [...game.scores]
   scores[player] -= 1
-  const history = game.history.filter((_, i) => i !== index)
-  return { ...game, scores, history }
+  return { ...game, scores, history: game.history.slice(0, -1) }
 }
 
 export function swapEnds (game) {

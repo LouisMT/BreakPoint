@@ -1,24 +1,21 @@
 import { useEffect, useRef } from 'react'
-import { COMMAND, SENSITIVITY_LEVELS, WORD_PRESETS, sideWord, spokenPhrase } from '../../speech/commands.js'
+import { SENSITIVITY_LEVELS, WORD_PRESETS, cancelPhrase, pointPhrase, sideWord } from '../../speech/commands.js'
 import { describeAppVersion } from '../../utils/appVersion.js'
 import { canGoFullscreen, isInstalledApp } from '../../utils/fullscreen.js'
 import { CloseIcon } from '../icons.jsx'
-import { OptionGroup } from '../OptionGroup/OptionGroup.jsx'
 import { SelectField } from '../SelectField/SelectField.jsx'
 import styles from './SettingsDialog.module.css'
 
-/** The four phrases for the chosen preset, for the help list. */
+/** The three phrases for the chosen preset, for the help list. */
 function commandList (presetId) {
   const sides = [0, 1]
-  const effects = {
-    [COMMAND.POINT]: word => `+1 for ${word}`,
-    [COMMAND.CANCEL]: word => `Undo ${word}'s last point`
-  }
+  const points = sides.map(side => ({
+    phrase: pointPhrase(presetId, side),
+    effect: `+1 for ${sideWord(presetId, side)}`
+  }))
+  const cancel = { phrase: cancelPhrase(presetId), effect: 'Undo the last point' }
 
-  return Object.values(COMMAND).flatMap(command => sides.map(side => ({
-    phrase: spokenPhrase(presetId, side, command),
-    effect: effects[command](sideWord(presetId, side))
-  })))
+  return [...points, cancel]
 }
 
 /** Popup with the voice settings and match actions. */
@@ -60,9 +57,8 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
             onChange={presetId => onChange({ presetId })}
           />
 
-          <OptionGroup
-            name="sensitivity"
-            legend="Sensitivity"
+          <SelectField
+            label="Sensitivity"
             options={SENSITIVITY_LEVELS}
             value={settings.sensitivityId}
             onChange={sensitivityId => onChange({ sensitivityId })}

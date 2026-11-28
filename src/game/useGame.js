@@ -1,5 +1,5 @@
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
-import { addPoint, cancelPoint, initialGame, nextGame, swapEnds } from './scoring.js'
+import { addPoint, cancelLastPoint, initialGame, nextGame, swapEnds } from './scoring.js'
 
 /**
  * The current game, saved so a page reload does not lose the score.
@@ -11,7 +11,7 @@ export function useGame () {
   return {
     game,
     addPoint: side => setGame(current => addPoint(current, side)),
-    cancelPoint: side => setGame(current => cancelPoint(current, side)),
+    cancelLastPoint: () => setGame(cancelLastPoint),
     swapEnds: () => setGame(swapEnds),
     nextGame: () => setGame(nextGame),
     resetMatch: () => setGame(initialGame)

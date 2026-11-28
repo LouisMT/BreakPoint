@@ -12,18 +12,17 @@ Live: https://louismt.github.io/BreakPoint/
 | --------------- | ------------------------------------- |
 | "red goal"      | +1 for red (the left side)            |
 | "yellow goal"   | +1 for yellow (the right side)        |
-| "red cancel"    | removes red's last point              |
-| "yellow cancel" | removes yellow's last point           |
+| "cancel goal"   | removes the last point, either side   |
 
 Settings has four trigger word sets, ordered by how reliably they were
 recognised when tested with synthetic voices in noise:
 
-| Set                  | Commands                                   |
-| -------------------- | ------------------------------------------ |
-| Red / Yellow · goal  | "red goal", "yellow goal", "red cancel"…   |
-| Red / Yellow · score | "red score", "yellow score", "red cancel"… |
-| Left / Right · point | "left point", "right point", "left cancel"… |
-| Fire / Ice · point   | "fire point", "ice point", "fire cancel"…  |
+| Set                  | Point for left / right       | Undo the last point |
+| -------------------- | ---------------------------- | ------------------- |
+| Red / Yellow · goal  | "red goal", "yellow goal"    | "cancel goal"       |
+| Red / Yellow · score | "red score", "yellow score"  | "cancel score"      |
+| Left / Right · point | "left point", "right point"  | "cancel point"      |
+| Fire / Ice · point   | "fire point", "ice point"    | "cancel point"      |
 
 All sets use two-word commands: single words were missed more often and
 triggered on chat like "ready" or "yellow card". Tapping a half of the screen

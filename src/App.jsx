@@ -4,12 +4,12 @@ import { ControlBar } from './components/ControlBar/ControlBar.jsx'
 import { GameOverBanner } from './components/GameOverBanner/GameOverBanner.jsx'
 import { Scoreboard } from './components/Scoreboard/Scoreboard.jsx'
 import { SettingsDialog } from './components/SettingsDialog/SettingsDialog.jsx'
-import { canCancel, playerOnSide, winner } from './game/scoring.js'
+import { canCancel, playerOnSide, sideOfPlayer, winner } from './game/scoring.js'
 import { useGame } from './game/useGame.js'
 import { useTimedMessage } from './hooks/useTimedMessage.js'
 import { useWakeLock } from './hooks/useWakeLock.js'
 import { useSettings } from './settings/useSettings.js'
-import { COMMAND, sideWord, spokenPhrase } from './speech/commands.js'
+import { COMMAND, cancelPhrase, pointPhrase, sideWord } from './speech/commands.js'
 import { useVoiceCommands } from './speech/useVoiceCommands.js'
 import { enterFullscreen } from './utils/fullscreen.js'
 
@@ -17,7 +17,7 @@ const TOAST_DURATION_MS = 2000
 
 export function App () {
   const [settings, updateSettings] = useSettings()
-  const { game, addPoint, cancelPoint, swapEnds, nextGame, resetMatch } = useGame()
+  const { game, addPoint, cancelLastPoint, swapEnds, nextGame, resetMatch } = useGame()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [toast, showToast] = useTimedMessage(TOAST_DURATION_MS)
 
@@ -38,20 +38,25 @@ export function App () {
     flash(side, 'point')
   }
 
-  const cancelLastPoint = side => {
-    if (!canCancel(game, side)) {
-      flash(side, 'refused')
-      showToast(`Nothing to cancel for ${wordFor(side)}`)
+  const undoLastPoint = () => {
+    if (!canCancel(game)) {
+      showToast('Nothing to cancel')
       return
     }
-    cancelPoint(side)
-    flash(side, 'cancel')
+    // Flash the side that loses the point, before the history changes.
+    const lastWinner = game.history[game.history.length - 1]
+    flash(sideOfPlayer(game, lastWinner), 'cancel')
+    cancelLastPoint()
   }
 
-  const handleVoiceCommand = ({ side, command }) => {
-    showToast(`“${spokenPhrase(settings.presetId, side, command)}”`)
-    if (command === COMMAND.POINT) scorePoint(side)
-    else cancelLastPoint(side)
+  const handleVoiceCommand = ({ command, side }) => {
+    if (command === COMMAND.POINT) {
+      showToast(`“${pointPhrase(settings.presetId, side)}”`)
+      scorePoint(side)
+    } else {
+      showToast(`“${cancelPhrase(settings.presetId)}”`)
+      undoLastPoint()
+    }
   }
 
   const voice = useVoiceCommands({
