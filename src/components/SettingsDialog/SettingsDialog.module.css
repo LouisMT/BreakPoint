@@ -97,3 +97,12 @@
   composes: buttonDanger from '../../styles/controls.module.css';
   flex: 1 1 140px;
 }
+
+/* Small print at the bottom, for checking which build is running */
+.version {
+  margin: calc(var(--space-2) * -1) 0 0;
+  color: var(--color-ink-muted);
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.8;
+}
