@@ -43,7 +43,8 @@ src/
   speech/
     commands.js               phonemes, word presets, sensitivity levels
     useVoiceCommands.js       React hook: microphone + spotter → { side, command }
-    MicrophoneCapture.js      mic capture that recovers from iOS interruptions
+    MicrophoneCapture.js      raw mic capture that recovers from iOS interruptions
+    AutoGain.js               boosts quiet microphone input for the speech model
     micWorklet.js             AudioWorklet that chunks the mic audio
     KeywordSpotterClient.js   talks to the worker
     keywordSpotter.worker.js  runs sherpa-onnx keyword spotting in WebAssembly
@@ -90,5 +91,6 @@ a cancelled point flashes red and shakes.
 
 - Keyword spotting: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0),
   via [@sherpaw/kws](https://www.npmjs.com/package/@sherpaw/kws) (Apache-2.0)
-- Model: `sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20` (Apache-2.0)
+- Model: `sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20` (Apache-2.0), full-precision
+  (not int8) encoder and joiner
 - Fonts: Barlow and Barlow Condensed (OFL)

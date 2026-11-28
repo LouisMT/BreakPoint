@@ -1,18 +1,26 @@
 /**
  * Voice command definitions.
  *
- * The keyword model does not understand text, only phonemes (ARPAbet, from the
- * model's en.phone dictionary). Every word used in a command is listed here.
+ * The keyword model does not understand text, only phonemes (ARPAbet, as in
+ * the model's en.phone dictionary). Every word used in a command is listed
+ * here with one or more pronunciations. The first is the standard one; the
+ * others cover common accents, mostly Dutch-accented English:
+ *   red    → "ret"   (Dutch speakers say a final d as t)
+ *   yellow → "yella", and a stressed final o
+ *   goal   → shorter vowel ("gall"), and a hard Dutch g ("kole")
+ *   cancel → "kencel", and a clearer final syllable
+ * Every combination of a side word's and a command word's pronunciations is
+ * accepted, so a phrase with 2 × 3 variants gives 6 matches.
  */
-const PHONEMES = {
-  LEFT: 'L EH1 F T',
-  RIGHT: 'R AY1 T',
-  RED: 'R EH1 D',
-  YELLOW: 'Y EH1 L OW0',
-  POINT: 'P OY1 N T',
-  GOAL: 'G OW1 L',
-  CANCEL: 'K AE1 N S AH0 L',
-  UNDO: 'AH0 N D UW1'
+const PRONUNCIATIONS = {
+  LEFT: ['L EH1 F T'],
+  RIGHT: ['R AY1 T'],
+  RED: ['R EH1 D', 'R EH1 T'],
+  YELLOW: ['Y EH1 L OW0', 'Y EH1 L OW1', 'Y EH1 L AH0'],
+  POINT: ['P OY1 N T'],
+  GOAL: ['G OW1 L', 'G AO1 L', 'K OW1 L'],
+  CANCEL: ['K AE1 N S AH0 L', 'K EH1 N S AH0 L', 'K AE1 N S EH0 L'],
+  UNDO: ['AH0 N D UW1']
 }
 
 /** What a command does, independent of the words used to say it. */
@@ -51,7 +59,12 @@ export const SENSITIVITY_LEVELS = {
   high: { label: 'High', description: 'Recommended', threshold: 0.08, score: 3 }
 }
 
-const toTokens = words => words.flatMap(word => PHONEMES[word].split(' '))
+/** All token sequences for a two-word phrase: every pronunciation of the first word with every one of the second. */
+function phraseTokenVariants (firstWord, secondWord) {
+  return PRONUNCIATIONS[firstWord].flatMap(first =>
+    PRONUNCIATIONS[secondWord].map(second => `${first} ${second}`.split(' '))
+  )
+}
 
 /** The lower-case word a player says for a side, e.g. "red". */
 export function sideWord (presetId, side) {
@@ -77,7 +90,9 @@ export function buildKeywords (presetId, sensitivityId) {
       label: `${side}:${command}`,
       threshold,
       score,
-      matches: commandWords[command].map(word => ({ tokens: toTokens([sideWordText, word]) }))
+      matches: commandWords[command]
+        .flatMap(word => phraseTokenVariants(sideWordText, word))
+        .map(tokens => ({ tokens }))
     }))
   )
 }
