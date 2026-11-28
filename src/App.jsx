@@ -7,6 +7,7 @@ import { SettingsDialog } from './components/SettingsDialog/SettingsDialog.jsx'
 import { canCancel, playerOnSide, winner } from './game/scoring.js'
 import { useGame } from './game/useGame.js'
 import { useTimedMessage } from './hooks/useTimedMessage.js'
+import { useAppHeight } from './hooks/useAppHeight.js'
 import { useWakeLock } from './hooks/useWakeLock.js'
 import { useSettings } from './settings/useSettings.js'
 import { COMMAND, sideWord, spokenPhrase } from './speech/commands.js'
@@ -61,6 +62,7 @@ export function App () {
   })
 
   useWakeLock(voice.isListening)
+  useAppHeight()
 
   const toggleListening = () => {
     if (voice.isListening) {

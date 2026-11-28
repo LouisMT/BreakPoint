@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { COMMAND, SENSITIVITY_LEVELS, WORD_PRESETS, sideWord, spokenPhrase } from '../../speech/commands.js'
+import { describeViewport } from '../../utils/appHeight.js'
 import { describeAppVersion } from '../../utils/appVersion.js'
 import { canGoFullscreen, isInstalledApp } from '../../utils/fullscreen.js'
 import { CloseIcon } from '../icons.jsx'
@@ -91,7 +92,10 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
           <button type="button" className={styles.dangerAction} onClick={onResetMatch}>Reset match</button>
         </section>
 
-        <p className={styles.version}>{describeAppVersion()}</p>
+        <p className={styles.version}>
+          {describeAppVersion()}<br />
+          {describeViewport()}
+        </p>
       </div>
     </dialog>
   )

@@ -1,13 +1,16 @@
 /*
  * The table fills the screen above the control strip.
  *
- * Pinned to the screen edges instead of `height: 100dvh`: iOS home screen apps
- * sometimes get a too-small dvh at launch (until a reload), which left an empty
- * band below the controls.
+ * The height comes from --app-height, set by useAppHeight(), because iOS home
+ * screen apps sometimes report a too-small viewport (see utils/appHeight.js).
+ * 100dvh is the fallback until the first measurement.
  */
 .app {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-height, 100dvh);
   display: flex;
   flex-direction: column;
 }
