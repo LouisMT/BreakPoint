@@ -43,8 +43,7 @@ src/
   speech/
     commands.js               phonemes, word presets, sensitivity levels
     useVoiceCommands.js       React hook: microphone + spotter → { side, command }
-    MicrophoneCapture.js      raw mic capture that recovers from iOS interruptions
-    AutoGain.js               boosts quiet microphone input for the speech model
+    MicrophoneCapture.js      mic capture that recovers from iOS interruptions
     micWorklet.js             AudioWorklet that chunks the mic audio
     KeywordSpotterClient.js   talks to the worker
     keywordSpotter.worker.js  runs sherpa-onnx keyword spotting in WebAssembly

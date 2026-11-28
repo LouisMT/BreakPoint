@@ -1,4 +1,3 @@
-import { AutoGain } from './AutoGain.js'
 import micWorkletUrl from './micWorklet.js?url'
 
 /** How the microphone is doing, as shown to the player. */
@@ -17,14 +16,8 @@ const SILENCE_BEFORE_RECONNECT_MS = 3000
 const MIN_TIME_BETWEEN_RECONNECTS_MS = 2500
 const RECENT_SOUND_MS = 1500
 
-/*
- * Raw microphone audio. iOS bundles echo cancellation, noise suppression and
- * automatic gain into one "voice processing" mode made for calls; it can muffle
- * speech from a distance, and the speech model was trained on unprocessed audio.
- * The app never plays sound, so there is no echo to cancel.
- */
 const AUDIO_CONSTRAINTS = {
-  audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+  audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
 }
 
 /**
@@ -52,7 +45,6 @@ export class MicrophoneCapture {
     this.lastOpenedAt = 0
     this.status = MIC_STATUS.OFF
     this.watchdog = null
-    this.autoGain = new AutoGain()
   }
 
   /** Must be called from a tap: iOS only allows audio to start after a user gesture. */
@@ -102,7 +94,6 @@ export class MicrophoneCapture {
       this.connectGraph()
       this.watchForInterruptions()
       this.lastSoundAt = performance.now()
-      this.autoGain.reset()
       return true
     } catch (error) {
       this.close()
@@ -145,8 +136,7 @@ export class MicrophoneCapture {
 
   handleChunk (samples, peak) {
     if (peak > 0) this.lastSoundAt = performance.now()
-    this.onLevel(peak) // the indicator shows the real microphone level
-    this.autoGain.process(samples, peak)
+    this.onLevel(peak)
     this.onAudio(samples, this.context.sampleRate)
   }
 
