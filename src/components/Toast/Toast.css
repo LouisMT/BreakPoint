@@ -1,8 +1,11 @@
 .toast {
   position: fixed;
   top: calc(var(--safe-top) + var(--space-3));
-  left: 50%;
-  transform: translateX(-50%);
+  /* Centred with margins, not transform, so the rise-in animation can use transform freely. */
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin-inline: auto;
   z-index: 20;
   max-width: calc(100vw - var(--space-6));
   padding: var(--space-3) var(--space-5);

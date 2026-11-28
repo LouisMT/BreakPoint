@@ -12,7 +12,7 @@
 
 .option-group__options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: var(--space-2);
 }
 
@@ -40,6 +40,11 @@
 
 .option-group__label {
   font-weight: 600;
+}
+
+.option-group__label,
+.option-group__description {
+  overflow-wrap: break-word; /* never let a long word run outside the card */
 }
 
 .option-group__description {
