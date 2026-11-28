@@ -95,7 +95,7 @@ to the home screen, so after changing it, remove and re-add the app.
 
 On iOS, playing any sound from a web page interrupts microphone capture. All
 feedback is visual: the side that scored flashes orange and its number pops;
-a cancelled point flashes red and shakes.
+a removed point flashes red and shakes.
 
 ## Credits
 
