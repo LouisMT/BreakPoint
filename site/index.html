@@ -54,6 +54,7 @@ main{padding:0 max(4vw,14px) 28px;max-width:900px;margin:0 auto}
 button.btn{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--rule);background:var(--card);
   color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
 button.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+button.primary.on{background:var(--card);color:var(--ink);border-color:var(--ball)}
 button.primary{background:var(--ball);border-color:var(--ball);color:#1a0d00;flex:1 1 220px;font-size:18px}
 .note{color:var(--muted);font-size:14px;margin:0 0 6px}
 .cmds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 18px}
@@ -112,7 +113,12 @@ ol.log .x{color:var(--muted)}
       </select></label>
     <label class="f">Left player name<input type="text" id="pA" value="Player A" maxlength="20" autocomplete="off"></label>
     <label class="f">Right player name<input type="text" id="pB" value="Player B" maxlength="20" autocomplete="off"></label>
-    <label class="f chk"><input type="checkbox" id="speak" checked> Read the score aloud after each command</label>
+    <label class="f">After each command
+      <select id="speak">
+        <option value="speak">Read the score aloud</option>
+        <option value="beep">Beep only</option>
+        <option value="off">Silent</option>
+      </select></label>
   </div>
 
   <h2>Test results</h2>
@@ -133,7 +139,7 @@ const store = { get (k, d) { try { return localStorage.getItem(k) ?? d } catch {
 // ---- game state: players 0 and 1; leftIs says which player stands on the left
 const g = { pts: [0, 0], names: [store.get('pA', 'Player A'), store.get('pB', 'Player B')], leftIs: 0, firstServer: 0, history: [], over: false }
 $('pA').value = g.names[0]; $('pB').value = g.names[1]
-$('words').value = store.get('words', 'lr'); $('sens').value = store.get('sens', 'normal'); $('speak').checked = store.get('speak', '1') === '1'
+$('words').value = store.get('words', 'lr'); $('sens').value = store.get('sens', 'normal'); $('speak').value = store.get('fb', 'speak')
 
 const sideWord = s => SETS[$('words').value][s].toLowerCase()
 function server () {
@@ -165,8 +171,18 @@ function scoreText () {
   if (g.over) return $('bannerText').textContent
   return g.pts[s] + ' ' + g.pts[o] + (g.pts[0] === g.pts[1] && g.pts[0] >= 10 ? ', deuce' : '')
 }
-function speak (text) {
-  if (!$('speak').checked || !('speechSynthesis' in window)) return
+function beep (up) {
+  if (!ctx || ctx.state !== 'running') return
+  try {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime
+    o.frequency.value = up ? 880 : 440; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25)
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.3)
+  } catch {}
+}
+function speak (text, up = true) {
+  const mode = $('speak').value
+  if (mode === 'beep') { beep(up); return }
+  if (mode !== 'speak' || !('speechSynthesis' in window)) return
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1.05; speechSynthesis.speak(u) } catch {}
 }
 function addPoint (side, source) {
@@ -178,9 +194,9 @@ function addPoint (side, source) {
 function undo (side) {
   const p = side === 0 ? g.leftIs : 1 - g.leftIs
   const i = g.history.lastIndexOf(p)
-  if (i < 0) { speak('nothing to cancel'); return }
+  if (i < 0) { speak('nothing to cancel', false); return }
   g.history.splice(i, 1); g.pts[p]--; checkWin(); render(); flash(side)
-  speak('cancelled. ' + scoreText())
+  speak('cancelled. ' + scoreText(), false)
 }
 function flash (side) { const el = $(side === 0 ? 'sideL' : 'sideR'); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash') }
 
@@ -190,7 +206,7 @@ $('swap').addEventListener('click', () => { g.leftIs = 1 - g.leftIs; render(); s
 $('reset').addEventListener('click', () => { g.pts = [0, 0]; g.history = []; checkWin(); render() })
 $('nextGame').addEventListener('click', () => { g.pts = [0, 0]; g.history = []; g.leftIs = 1 - g.leftIs; g.firstServer = 1 - g.firstServer; checkWin(); render(); speak('New game. Ends swapped') })
 for (const [id, i] of [['pA', 0], ['pB', 1]]) $(id).addEventListener('input', e => { g.names[i] = e.target.value.trim() || (i ? 'Player B' : 'Player A'); store.set(id, g.names[i]); render() })
-$('speak').addEventListener('change', e => store.set('speak', e.target.checked ? '1' : '0'))
+$('speak').addEventListener('change', e => store.set('fb', e.target.value))
 $('words').addEventListener('change', () => { store.set('words', $('words').value); render(); sendKeywords() })
 $('sens').addEventListener('change', () => { store.set('sens', $('sens').value); sendKeywords() })
 
@@ -223,6 +239,7 @@ function setStatus (text, state) { $('status').textContent = text; $('dot').clas
 function showErr (m) { $('err').textContent = m; $('err').classList.add('show') }
 
 function onHit (label) {
+  if (!want) return // late result after Stop
   const now = performance.now()
   const [s, cmd] = label.split(':'), side = +s
   const phrase = sideWord(side) + ' ' + cmd
@@ -247,63 +264,102 @@ function startWorker () {
 }
 
 async function keepAwake () {
-  try { if ('wakeLock' in navigator) { wakeLock = await navigator.wakeLock.request('screen'); return true } } catch {}
-  return false
+  try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && (!wakeLock || wakeLock.released)) wakeLock = await navigator.wakeLock.request('screen') } catch {}
+  return !!wakeLock && !wakeLock.released
 }
-document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState !== 'visible' || !ctx) return
-  await keepAwake()
-  if (ctx.state !== 'running') { setStatus('Paused: tap Start listening', 'warn'); $('start').textContent = 'Resume listening' }
-})
+
+// ---- microphone: stays on until Stop, and rebuilds itself when iOS interrupts it
+let want = false, opening = false, lastSound = 0, lastOpen = 0, restarts = 0, node = null
+function feed (samples, peak) {
+  if (peak > 0) lastSound = performance.now() // a live mic is never exactly silent; muted capture is
+  $('lvl').style.width = Math.min(100, Math.round(peak * 160)) + '%'
+  if (ready) worker.postMessage({ type: 'audio', samples, sampleRate: ctx.sampleRate }, [samples.buffer])
+}
+function closeMic () {
+  if (node) { try { node.disconnect() } catch {} node = null }
+  if (ctx) { try { ctx.onstatechange = null; ctx.close() } catch {} ctx = null }
+  if (stream) { for (const tr of stream.getTracks()) { tr.onended = tr.onmute = null; try { tr.stop() } catch {} } stream = null }
+  $('lvl').style.width = '0%'
+}
+async function openMic () {
+  opening = true; lastOpen = performance.now()
+  closeMic()
+  try {
+    // Lets the page record and play sound (the score read-back) at the same time on iOS 17+.
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record' } catch {}
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    ctx = new (window.AudioContext || window.webkitAudioContext)()
+    try { await ctx.resume() } catch {}
+    const src = ctx.createMediaStreamSource(stream)
+    const mute = ctx.createGain(); mute.gain.value = 0 // keeps the graph running in every browser
+    if (ctx.audioWorklet) {
+      await ctx.audioWorklet.addModule('mic-worklet.js')
+      node = new AudioWorkletNode(ctx, 'mic')
+      node.port.onmessage = ({ data }) => feed(data.samples, data.peak)
+    } else {
+      node = ctx.createScriptProcessor(4096, 1, 1)
+      node.onaudioprocess = e => { const d = new Float32Array(e.inputBuffer.getChannelData(0)); let p = 0; for (let i = 0; i < d.length; i++) { const v = d[i]; d[i] = v > 1 ? 1 : v < -1 ? -1 : (v === v ? v : 0); p = Math.max(p, Math.abs(d[i])) } feed(d, p) }
+    }
+    src.connect(node); node.connect(mute); mute.connect(ctx.destination)
+    ctx.onstatechange = () => { if (want && ctx && ctx.state !== 'running') ctx.resume().catch(() => {}) }
+    for (const tr of stream.getAudioTracks()) { tr.onended = () => check('microphone track ended'); tr.onmute = () => check('microphone muted by the system') }
+    if (ready) worker.postMessage({ type: 'reset' })
+    lastSound = performance.now()
+    return true
+  } catch (e) {
+    closeMic()
+    if (e.name === 'NotAllowedError') { stop(); showErr('Microphone access was refused. Allow it for this site in Settings › Apps › Safari › Microphone, then reload.') }
+    else log('Could not reopen the microphone', e.message || String(e))
+    return false
+  } finally { opening = false }
+}
+let checking = false
+async function check (reason) {
+  if (!want || opening || checking) return
+  checking = true
+  try {
+    const tr = stream && stream.getAudioTracks()[0]
+    if (ctx && ctx.state !== 'running') { try { await ctx.resume() } catch {} }
+    const silentFor = performance.now() - lastSound
+    const broken = !ctx || !tr || tr.readyState === 'ended' || tr.muted || ctx.state === 'closed' || silentFor > 3000
+    if (broken && performance.now() - lastOpen > 2500) {
+      restarts++
+      log('Microphone reconnected', reason || (tr && tr.muted ? 'muted by the system' : silentFor > 3000 ? 'no audio for ' + Math.round(silentFor / 1000) + ' s' : 'audio stopped'))
+      await openMic()
+    }
+    const live = performance.now() - lastSound < 1500 && ctx && ctx.state === 'running'
+    if (want) setStatus(live ? 'Listening' : 'Reconnecting microphone…', live ? 'on' : 'warn')
+  } finally { checking = false }
+}
+setInterval(() => { check(); if (want) keepAwake() }, 1000)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check('app came back to the front') })
 
 async function start () {
   $('err').classList.remove('show')
+  if (!window.isSecureContext) { showErr('This page must be opened over https:// for the microphone to work.'); return }
   try { speechSynthesis.speak(new SpeechSynthesisUtterance('')) } catch {} // unlocks speech on iOS
-  if (ctx && ctx.state !== 'running') { try { await ctx.resume() } catch {} }
-  if (ctx && ctx.state === 'running' && stream && stream.active) { setStatus('Listening', 'on'); $('start').textContent = 'Listening…'; return }
-  $('start').disabled = true
-  if (ctx) { try { ctx.onstatechange = null; ctx.close() } catch {} ctx = null }
-  if (stream) { for (const tr of stream.getTracks()) { tr.onended = null; tr.stop() } stream = null }
-  try {
-    if (!window.isSecureContext) throw new Error('This page must be opened over https:// for the microphone to work.')
-    setStatus('Asking for microphone…', 'warn')
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
-    ctx = new (window.AudioContext || window.webkitAudioContext)()
-    await ctx.resume()
-    if (!ready) { setStatus('Loading model…', 'warn'); await (loading ||= startWorker()) }
-    const src = ctx.createMediaStreamSource(stream)
-    const feed = (samples, peak) => {
-      $('lvl').style.width = Math.min(100, Math.round(peak * 160)) + '%'
-      worker.postMessage({ type: 'audio', samples, sampleRate: ctx.sampleRate }, [samples.buffer])
-    }
-    if (ctx.audioWorklet) {
-      await ctx.audioWorklet.addModule('mic-worklet.js')
-      const node = new AudioWorkletNode(ctx, 'mic')
-      node.port.onmessage = ({ data }) => feed(data.samples, data.peak)
-      const mute = ctx.createGain(); mute.gain.value = 0 // keeps the graph running in every browser
-      src.connect(node); node.connect(mute); mute.connect(ctx.destination)
-    } else {
-      const node = ctx.createScriptProcessor(4096, 1, 1)
-      node.onaudioprocess = e => { const d = new Float32Array(e.inputBuffer.getChannelData(0)); let p = 0; for (let i = 0; i < d.length; i++) { const v = d[i]; d[i] = v > 1 ? 1 : v < -1 ? -1 : (v === v ? v : 0); p = Math.max(p, Math.abs(d[i])) } feed(d, p) }
-      const mute = ctx.createGain(); mute.gain.value = 0
-      src.connect(node); node.connect(mute); mute.connect(ctx.destination)
-    }
-    ctx.onstatechange = () => { if (ctx.state !== 'running') { setStatus('Paused: tap Start listening', 'warn'); $('start').textContent = 'Resume listening' } }
-    for (const tr of stream.getAudioTracks()) tr.onended = () => { setStatus('Microphone stopped: tap Start listening', 'warn'); $('start').textContent = 'Resume listening'; stream = null; ctx.close(); ctx = null }
-    const awake = await keepAwake()
-    setStatus('Listening' + (awake ? '' : ' (screen may still dim)'), 'on')
-    $('start').textContent = 'Listening…'
-    log('Started listening', awake ? 'screen kept on' : 'screen wake lock not available')
-  } catch (e) {
-    setStatus('Not listening', 'warn')
-    showErr(e.name === 'NotAllowedError' ? 'Microphone access was refused. Allow it for this site in Settings › Safari › Microphone, then reload.' : (e.message || String(e)))
-  } finally { $('start').disabled = false }
+  want = true
+  $('start').textContent = 'Stop listening'; $('start').classList.add('on')
+  setStatus('Starting microphone…', 'warn')
+  if (!ready) { setStatus('Loading model…', 'warn'); try { await (loading ||= startWorker()) } catch { stop(); return } }
+  if (!want) return
+  const ok = await openMic()
+  if (!ok) return
+  const awake = await keepAwake()
+  restarts = 0
+  log('Started listening', awake ? 'screen kept on' : 'screen wake lock not available')
 }
-$('start').addEventListener('click', start)
+function stop () {
+  want = false; closeMic()
+  try { wakeLock && wakeLock.release() } catch {} wakeLock = null
+  $('start').textContent = 'Start listening'; $('start').classList.remove('on')
+  setStatus('Stopped', '')
+}
+$('start').addEventListener('click', () => { if (want) { stop(); log('Stopped listening', restarts ? restarts + ' automatic reconnects' : '') } else start() })
 
 checkWin(); render(); stats()
 setStatus('Loading model…', 'warn')
-loading = startWorker().then(() => { if (!ctx) setStatus('Ready: tap Start listening', '') }, () => { loading = null; setStatus('Model failed to load', 'warn') })
+loading = startWorker().then(() => { if (!want) setStatus('Ready: tap Start listening', '') }, () => { loading = null; setStatus('Model failed to load', 'warn') })
 }
 </script>
 </body>
