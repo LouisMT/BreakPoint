@@ -12,20 +12,23 @@ Live: https://louismt.github.io/BreakPoint/
 | --------------- | ------------------------------------- |
 | "red goal"      | +1 for red (the left side)            |
 | "yellow goal"   | +1 for yellow (the right side)        |
-| "cancel goal"   | removes the last point, either side   |
+| "remove goal"   | removes the last point, either side   |
 
 Settings has four trigger word sets, ordered by how reliably they were
 recognised when tested with synthetic voices in noise:
 
 | Set                  | Point for left / right       | Undo the last point |
 | -------------------- | ---------------------------- | ------------------- |
-| Red / Yellow · goal  | "red goal", "yellow goal"    | "cancel goal"       |
-| Red / Yellow · score | "red score", "yellow score"  | "cancel score"      |
-| Left / Right · point | "left point", "right point"  | "cancel point"      |
-| Fire / Ice · point   | "fire point", "ice point"    | "cancel point"      |
+| Red / Yellow · goal  | "red goal", "yellow goal"    | "remove goal"       |
+| Red / Yellow · score | "red score", "yellow score"  | "remove score"      |
+| Left / Right · point | "left point", "right point"  | "remove point"      |
+| Fire / Ice · point   | "fire point", "ice point"    | "remove point"      |
 
 All sets use two-word commands: single words were missed more often and
-triggered on chat like "ready" or "yellow card". Tapping a half of the screen
+triggered on chat like "ready" or "yellow card". Besides the standard
+pronunciation, some words also accept Dutch-accented ones (such as "ret" for
+red), see `src/speech/commands.js`. "Remove" replaced "cancel", which the model
+rarely recognised in real recordings. Tapping a half of the screen
 also adds a point.
 
 ## Development

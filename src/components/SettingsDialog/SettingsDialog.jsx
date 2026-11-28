@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { SENSITIVITY_LEVELS, WORD_PRESETS, cancelPhrase, pointPhrase, sideWord } from '../../speech/commands.js'
+import { SENSITIVITY_LEVELS, WORD_PRESETS, pointPhrase, removePhrase, sideWord } from '../../speech/commands.js'
 import { describeAppVersion } from '../../utils/appVersion.js'
 import { canGoFullscreen, isInstalledApp } from '../../utils/fullscreen.js'
 import { CloseIcon } from '../icons.jsx'
@@ -13,9 +13,9 @@ function commandList (presetId) {
     phrase: pointPhrase(presetId, side),
     effect: `+1 for ${sideWord(presetId, side)}`
   }))
-  const cancel = { phrase: cancelPhrase(presetId), effect: 'Undo the last point' }
+  const remove = { phrase: removePhrase(presetId), effect: 'Undo the last point' }
 
-  return [...points, cancel]
+  return [...points, remove]
 }
 
 /** Popup with the voice settings and match actions. */

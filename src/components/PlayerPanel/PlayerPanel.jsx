@@ -4,7 +4,7 @@ import styles from './PlayerPanel.module.css'
 /** Class names for each kind of feedback: [score animation, colour flash]. */
 const FEEDBACK_STYLES = {
   point: [styles.scorePoint, styles.flashPoint],
-  cancel: [styles.scoreCancel, styles.flashCancel],
+  remove: [styles.scoreRemove, styles.flashRemove],
   refused: [styles.scoreRefused, styles.flashRefused]
 }
 
@@ -12,7 +12,7 @@ const FEEDBACK_STYLES = {
  * One half of the table: the side's trigger word, its score and its games won.
  *
  * `feedback` describes the last thing that happened on this side
- * ({ id, kind: 'point' | 'cancel' | 'refused' }). Using its id as a React key
+ * ({ id, kind: 'point' | 'remove' | 'refused' }). Using its id as a React key
  * re-mounts the animated elements, so the animation replays every time.
  */
 export function PlayerPanel ({ side, word, score, gamesWon, hasBall, feedback, onTap }) {

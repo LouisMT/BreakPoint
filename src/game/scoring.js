@@ -10,7 +10,7 @@ export const WIN_MARGIN = 2
 
 export const initialGame = {
   scores: [0, 0], // indexed by player
-  history: [], // players who won each point, in order, so a point can be cancelled
+  history: [], // players who won each point, in order, so a point can be removed
   gamesWon: [0, 0],
   playerOnLeft: 0
 }
@@ -29,7 +29,7 @@ export function winner (game) {
 
 /**
  * The ball goes to whoever won the last point. Because this is read from the
- * point history, cancelling a point hands the ball back automatically.
+ * point history, removing a point hands the ball back automatically.
  * Returns null before the first point of a game.
  */
 export function ballHolder (game) {
@@ -41,7 +41,7 @@ export function sideOfPlayer (game, player) {
   return player === game.playerOnLeft ? 0 : 1
 }
 
-export function canCancel (game) {
+export function canRemoveLastPoint (game) {
   return game.history.length > 0
 }
 
@@ -55,8 +55,8 @@ export function addPoint (game, side) {
 }
 
 /** Removes the most recent point, whichever player won it. */
-export function cancelLastPoint (game) {
-  if (!canCancel(game)) return game
+export function removeLastPoint (game) {
+  if (!canRemoveLastPoint(game)) return game
 
   const player = game.history[game.history.length - 1]
   const scores = [...game.scores]

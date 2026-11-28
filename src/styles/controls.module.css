@@ -32,8 +32,8 @@
 
 .buttonDanger {
   composes: button;
-  border-color: var(--color-cancel);
-  color: var(--color-cancel);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
 }
 
 /* For use on light accent backgrounds, such as the orange game-over banner */

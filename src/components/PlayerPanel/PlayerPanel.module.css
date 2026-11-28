@@ -72,7 +72,7 @@
   composes: pop from '../../styles/animations.module.css';
 }
 
-.scoreCancel,
+.scoreRemove,
 .scoreRefused {
   composes: shake from '../../styles/animations.module.css';
 }
@@ -91,9 +91,9 @@
   background: var(--color-ball);
 }
 
-.flashCancel {
+.flashRemove {
   composes: flash;
-  background: var(--color-cancel);
+  background: var(--color-danger);
 }
 
 .flashRefused {

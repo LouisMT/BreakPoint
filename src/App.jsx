@@ -4,12 +4,12 @@ import { ControlBar } from './components/ControlBar/ControlBar.jsx'
 import { GameOverBanner } from './components/GameOverBanner/GameOverBanner.jsx'
 import { Scoreboard } from './components/Scoreboard/Scoreboard.jsx'
 import { SettingsDialog } from './components/SettingsDialog/SettingsDialog.jsx'
-import { canCancel, playerOnSide, sideOfPlayer, winner } from './game/scoring.js'
+import { canRemoveLastPoint, playerOnSide, sideOfPlayer, winner } from './game/scoring.js'
 import { useGame } from './game/useGame.js'
 import { useTimedMessage } from './hooks/useTimedMessage.js'
 import { useWakeLock } from './hooks/useWakeLock.js'
 import { useSettings } from './settings/useSettings.js'
-import { COMMAND, cancelPhrase, pointPhrase, sideWord } from './speech/commands.js'
+import { COMMAND, pointPhrase, removePhrase, sideWord } from './speech/commands.js'
 import { useVoiceCommands } from './speech/useVoiceCommands.js'
 import { enterFullscreen } from './utils/fullscreen.js'
 
@@ -17,7 +17,7 @@ const TOAST_DURATION_MS = 2000
 
 export function App () {
   const [settings, updateSettings] = useSettings()
-  const { game, addPoint, cancelLastPoint, swapEnds, nextGame, resetMatch } = useGame()
+  const { game, addPoint, removeLastPoint, swapEnds, nextGame, resetMatch } = useGame()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [toast, showToast] = useTimedMessage(TOAST_DURATION_MS)
 
@@ -39,14 +39,14 @@ export function App () {
   }
 
   const undoLastPoint = () => {
-    if (!canCancel(game)) {
-      showToast('Nothing to cancel')
+    if (!canRemoveLastPoint(game)) {
+      showToast('Nothing to remove')
       return
     }
     // Flash the side that loses the point, before the history changes.
     const lastWinner = game.history[game.history.length - 1]
-    flash(sideOfPlayer(game, lastWinner), 'cancel')
-    cancelLastPoint()
+    flash(sideOfPlayer(game, lastWinner), 'remove')
+    removeLastPoint()
   }
 
   const handleVoiceCommand = ({ command, side }) => {
@@ -54,7 +54,7 @@ export function App () {
       showToast(`“${pointPhrase(settings.presetId, side)}”`)
       scorePoint(side)
     } else {
-      showToast(`“${cancelPhrase(settings.presetId)}”`)
+      showToast(`“${removePhrase(settings.presetId)}”`)
       undoLastPoint()
     }
   }

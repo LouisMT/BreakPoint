@@ -5,7 +5,7 @@
 /* Each tone sets the colour of the icon and the lit bars */
 .live { --mic-tone: var(--color-live); }
 .waiting { --mic-tone: var(--color-warning); }
-.error { --mic-tone: var(--color-cancel); }
+.error { --mic-tone: var(--color-danger); }
 
 .off {
   composes: breathe from '../../styles/animations.module.css';
