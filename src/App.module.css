@@ -1,6 +1,13 @@
-/* The table fills the screen above the control strip. */
+/*
+ * The table fills the screen above the control strip.
+ *
+ * Pinned to the screen edges instead of `height: 100dvh`: iOS home screen apps
+ * sometimes get a too-small dvh at launch (until a reload), which left an empty
+ * band below the controls.
+ */
 .app {
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  height: 100dvh;
 }
