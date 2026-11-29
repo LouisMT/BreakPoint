@@ -9,16 +9,15 @@
 /** True when opened from a home screen icon, so there are no browser bars to hide. */
 export function isInstalledApp (): boolean {
   return window.matchMedia('(display-mode: standalone)').matches ||
-    window.matchMedia('(display-mode: fullscreen)').matches ||
-    navigator.standalone === true // older iOS
+    window.matchMedia('(display-mode: fullscreen)').matches
 }
 
 export function canGoFullscreen (): boolean {
-  return Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled)
+  return document.fullscreenEnabled
 }
 
 export function isFullscreen (): boolean {
-  return Boolean(document.fullscreenElement || document.webkitFullscreenElement)
+  return document.fullscreenElement !== null
 }
 
 /**
@@ -27,31 +26,16 @@ export function isFullscreen (): boolean {
  */
 export function enterFullscreen (): void {
   if (!canGoFullscreen() || isFullscreen()) return
-
-  const page = document.documentElement
-  if (page.requestFullscreen) {
-    page.requestFullscreen({ navigationUI: 'hide' }).catch(() => {})
-  } else if (page.webkitRequestFullscreen) {
-    page.webkitRequestFullscreen() // iPads before iPadOS 16.4
-  }
+  document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {})
 }
 
 export function exitFullscreen (): void {
   if (!isFullscreen()) return
-
-  if (document.exitFullscreen) {
-    document.exitFullscreen().catch(() => {})
-  } else if (document.webkitExitFullscreen) {
-    document.webkitExitFullscreen()
-  }
+  document.exitFullscreen().catch(() => {})
 }
 
 /** Calls `listener` whenever the page enters or leaves full screen. Returns a function that stops listening. */
 export function onFullscreenChange (listener: () => void): () => void {
   document.addEventListener('fullscreenchange', listener)
-  document.addEventListener('webkitfullscreenchange', listener)
-  return () => {
-    document.removeEventListener('fullscreenchange', listener)
-    document.removeEventListener('webkitfullscreenchange', listener)
-  }
+  return () => document.removeEventListener('fullscreenchange', listener)
 }

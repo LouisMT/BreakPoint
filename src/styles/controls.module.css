@@ -71,7 +71,6 @@
   color: var(--color-line);
   font-weight: 600;
   backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   cursor: pointer;
   touch-action: manipulation;
 }

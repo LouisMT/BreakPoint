@@ -8,7 +8,7 @@ import { useEffect } from 'react'
  */
 export function useWakeLock (active: boolean): void {
   useEffect(() => {
-    if (!active || !('wakeLock' in navigator)) return
+    if (!active) return
 
     let lock: WakeLockSentinel | null = null
     let cancelled = false
