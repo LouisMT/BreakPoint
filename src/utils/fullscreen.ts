@@ -17,7 +17,7 @@ export function canGoFullscreen (): boolean {
   return Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled)
 }
 
-function isFullscreen (): boolean {
+export function isFullscreen (): boolean {
   return Boolean(document.fullscreenElement || document.webkitFullscreenElement)
 }
 
@@ -26,12 +26,32 @@ function isFullscreen (): boolean {
  * Failing is harmless, so errors are ignored.
  */
 export function enterFullscreen (): void {
-  if (isInstalledApp() || !canGoFullscreen() || isFullscreen()) return
+  if (!canGoFullscreen() || isFullscreen()) return
 
   const page = document.documentElement
   if (page.requestFullscreen) {
     page.requestFullscreen({ navigationUI: 'hide' }).catch(() => {})
   } else if (page.webkitRequestFullscreen) {
     page.webkitRequestFullscreen() // iPads before iPadOS 16.4
+  }
+}
+
+export function exitFullscreen (): void {
+  if (!isFullscreen()) return
+
+  if (document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {})
+  } else if (document.webkitExitFullscreen) {
+    document.webkitExitFullscreen()
+  }
+}
+
+/** Calls `listener` whenever the page enters or leaves full screen. Returns a function that stops listening. */
+export function onFullscreenChange (listener: () => void): () => void {
+  document.addEventListener('fullscreenchange', listener)
+  document.addEventListener('webkitfullscreenchange', listener)
+  return () => {
+    document.removeEventListener('fullscreenchange', listener)
+    document.removeEventListener('webkitfullscreenchange', listener)
   }
 }

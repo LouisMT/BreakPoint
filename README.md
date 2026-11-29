@@ -84,7 +84,8 @@ variant to the shared module instead.
 
 ### Full screen
 
-Tapping the microphone also enters full screen on Android, iPad and desktop.
+A separate button in the control strip enters and leaves full screen on
+Android, iPad and desktop.
 Safari on iPhone can't put a web page in full screen, so on iPhone add
 BreakPoint to the home screen (Share › Add to Home Screen) and open it from
 there: it then runs without the browser bars. The icons are drawn by

@@ -13,6 +13,7 @@ interface Navigator {
 interface Document {
   readonly webkitFullscreenEnabled?: boolean
   readonly webkitFullscreenElement?: Element | null
+  webkitExitFullscreen?: () => void
 }
 
 interface HTMLElement {
