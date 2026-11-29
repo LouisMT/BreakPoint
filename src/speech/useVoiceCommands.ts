@@ -1,26 +1,45 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { buildKeywords, parseLabel } from './commands.js'
-import { KeywordSpotterClient } from './KeywordSpotterClient.js'
-import { MicrophoneCapture, MIC_STATUS } from './MicrophoneCapture.js'
+import { buildKeywords, parseLabel, type PresetId, type SensitivityId, type VoiceCommand } from './commands'
+import { KeywordSpotterClient } from './KeywordSpotterClient'
+import { MicrophoneCapture, MIC_STATUS, type MicStatus } from './MicrophoneCapture'
 
-export const MODEL_STATUS = { LOADING: 'loading', READY: 'ready', FAILED: 'failed' }
+export const MODEL_STATUS = { LOADING: 'loading', READY: 'ready', FAILED: 'failed' } as const
+
+export type ModelStatus = typeof MODEL_STATUS[keyof typeof MODEL_STATUS]
+
+interface Options {
+  presetId: PresetId
+  sensitivityId: SensitivityId
+  onCommand: (command: VoiceCommand) => void
+}
+
+/** Everything the app needs to show and control voice input. */
+export interface VoiceControl {
+  modelStatus: ModelStatus
+  micStatus: MicStatus
+  /** Microphone input level, 0 to 1. */
+  level: number
+  isListening: boolean
+  start: () => void
+  stop: () => void
+}
 
 // Two phones, or an echo off a wall, can report the same call twice.
 const REPEAT_WINDOW_MS = 1200
 
 /**
- * Listens for the voice commands and reports them as { side, command }.
+ * Listens for the voice commands and reports each one through onCommand.
  *
  * The speech model starts downloading as soon as the app opens, so it is
  * usually ready by the time someone taps the microphone button.
  */
-export function useVoiceCommands ({ presetId, sensitivityId, onCommand }) {
-  const [modelStatus, setModelStatus] = useState(MODEL_STATUS.LOADING)
-  const [micStatus, setMicStatus] = useState(MIC_STATUS.OFF)
+export function useVoiceCommands ({ presetId, sensitivityId, onCommand }: Options): VoiceControl {
+  const [modelStatus, setModelStatus] = useState<ModelStatus>(MODEL_STATUS.LOADING)
+  const [micStatus, setMicStatus] = useState<MicStatus>(MIC_STATUS.OFF)
   const [level, setLevel] = useState(0)
 
-  const spotterRef = useRef(null)
-  const micRef = useRef(null)
+  const spotterRef = useRef<KeywordSpotterClient | null>(null)
+  const micRef = useRef<MicrophoneCapture | null>(null)
   const onCommandRef = useRef(onCommand)
   const lastCommandAtRef = useRef(0)
 
@@ -29,11 +48,14 @@ export function useVoiceCommands ({ presetId, sensitivityId, onCommand }) {
 
   // Create the speech engine and the microphone once.
   useEffect(() => {
-    const handleDetection = label => {
+    const handleDetection = (label: string) => {
+      const command = parseLabel(label)
+      if (!command) return
+
       const now = performance.now()
       if (now - lastCommandAtRef.current < REPEAT_WINDOW_MS) return
       lastCommandAtRef.current = now
-      onCommandRef.current(parseLabel(label))
+      onCommandRef.current(command)
     }
 
     const spotter = new KeywordSpotterClient({ onDetection: handleDetection })
@@ -69,8 +91,8 @@ export function useVoiceCommands ({ presetId, sensitivityId, onCommand }) {
     spotterRef.current?.setKeywords(buildKeywords(presetId, sensitivityId))
   }, [presetId, sensitivityId])
 
-  const start = useCallback(() => micRef.current.start(), [])
-  const stop = useCallback(() => micRef.current.stop(), [])
+  const start = useCallback(() => { micRef.current?.start() }, [])
+  const stop = useCallback(() => { micRef.current?.stop() }, [])
 
   return {
     modelStatus,

@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 /** Short commit hash of the code being built, or "dev" outside a Git checkout. */
-function gitCommit () {
+function gitCommit (): string {
   try {
     return execSync('git rev-parse --short HEAD').toString().trim()
   } catch {
@@ -22,9 +22,6 @@ export default defineConfig({
   },
   worker: { format: 'es' },
   build: {
-    // The microphone worklet must stay a real file: Safari will not load an
-    // AudioWorklet from an inlined data: URL.
-    assetsInlineLimit: filePath => (filePath.endsWith('.js') ? false : undefined),
     rollupOptions: {
       // The speech package has a Node-only code path that browsers never run.
       external: [/^node:/]

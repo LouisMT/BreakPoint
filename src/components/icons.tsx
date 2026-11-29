@@ -1,6 +1,7 @@
 /** Small line icons, drawn on a 24 × 24 grid in the current text colour. */
+import type { ReactNode } from 'react'
 
-function Icon ({ children }) {
+function Icon ({ children }: { children: ReactNode }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

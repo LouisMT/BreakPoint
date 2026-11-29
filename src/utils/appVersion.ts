@@ -1,7 +1,5 @@
-/* global __APP_COMMIT__, __APP_BUILT_AT__ */
-
 /**
- * Which build is running. The values are filled in by vite.config.js at build time.
+ * Which build is running. The values are filled in by vite.config.ts at build time.
  */
 export const APP_VERSION = {
   commit: __APP_COMMIT__,
@@ -9,7 +7,7 @@ export const APP_VERSION = {
 }
 
 /** e.g. "Version a1b2c3d · built 28 Nov, 17:20" in the phone's own time zone. */
-export function describeAppVersion () {
+export function describeAppVersion (): string {
   const built = APP_VERSION.builtAt.toLocaleString(undefined, {
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
   })

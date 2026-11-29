@@ -1,14 +1,16 @@
-import { useEffect, useRef } from 'react'
-import { SENSITIVITY_LEVELS, WORD_PRESETS, pointPhrase, removePhrase, sideWord } from '../../speech/commands.js'
-import { describeAppVersion } from '../../utils/appVersion.js'
-import { canGoFullscreen, isInstalledApp } from '../../utils/fullscreen.js'
-import { CloseIcon } from '../icons.jsx'
-import { SelectField } from '../SelectField/SelectField.jsx'
+import { useEffect, useRef, type MouseEvent } from 'react'
+import type { Side } from '../../game/scoring'
+import type { Settings } from '../../settings/useSettings'
+import { SENSITIVITY_LEVELS, WORD_PRESETS, pointPhrase, removePhrase, sideWord, type PresetId } from '../../speech/commands'
+import { describeAppVersion } from '../../utils/appVersion'
+import { canGoFullscreen, isInstalledApp } from '../../utils/fullscreen'
+import { CloseIcon } from '../icons'
+import { SelectField } from '../SelectField/SelectField'
 import styles from './SettingsDialog.module.css'
 
 /** The three phrases for the chosen preset, for the help list. */
-function commandList (presetId) {
-  const sides = [0, 1]
+function commandList (presetId: PresetId): Array<{ phrase: string, effect: string }> {
+  const sides: Side[] = [0, 1]
   const points = sides.map(side => ({
     phrase: pointPhrase(presetId, side),
     effect: `+1 for ${sideWord(presetId, side)}`
@@ -18,13 +20,23 @@ function commandList (presetId) {
   return [...points, remove]
 }
 
+interface SettingsDialogProps {
+  open: boolean
+  settings: Settings
+  onChange: (changes: Partial<Settings>) => void
+  onClose: () => void
+  onSwapEnds: () => void
+  onResetMatch: () => void
+}
+
 /** Popup with the voice settings and match actions. */
-export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds, onResetMatch }) {
-  const dialogRef = useRef(null)
+export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds, onResetMatch }: SettingsDialogProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
   // Keep the native <dialog> in step with the `open` prop.
   useEffect(() => {
     const dialog = dialogRef.current
+    if (!dialog) return
     if (open && !dialog.open) {
       dialog.showModal()
       // Browsers focus the first button (close) by default, which draws a focus ring on it.
@@ -35,7 +47,7 @@ export function SettingsDialog ({ open, settings, onChange, onClose, onSwapEnds,
   }, [open])
 
   // A tap on the dimmed backdrop (outside the panel) closes the dialog.
-  const closeOnBackdrop = event => {
+  const closeOnBackdrop = (event: MouseEvent<HTMLDialogElement>) => {
     if (event.target === dialogRef.current) onClose()
   }
 

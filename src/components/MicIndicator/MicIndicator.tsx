@@ -1,14 +1,16 @@
-import { MIC_STATUS } from '../../speech/MicrophoneCapture.js'
-import { MODEL_STATUS } from '../../speech/useVoiceCommands.js'
-import { classNames } from '../../utils/classNames.js'
-import { MicIcon, MicOffIcon } from '../icons.jsx'
+import { MIC_STATUS, type MicStatus } from '../../speech/MicrophoneCapture'
+import { MODEL_STATUS, type ModelStatus } from '../../speech/useVoiceCommands'
+import { classNames } from '../../utils/classNames'
+import { MicIcon, MicOffIcon } from '../icons'
 import styles from './MicIndicator.module.css'
 
 const BAR_COUNT = 5
 // Speech peaks are usually well below full scale, so the bars are boosted.
 const LEVEL_GAIN = 2.5
 
-function describe (micStatus, modelStatus) {
+type Tone = 'live' | 'waiting' | 'error' | 'off'
+
+function describe (micStatus: MicStatus, modelStatus: ModelStatus): { tone: Tone, text: string } {
   if (modelStatus === MODEL_STATUS.FAILED) return { tone: 'error', text: 'Voice unavailable' }
   if (micStatus === MIC_STATUS.DENIED) return { tone: 'error', text: 'Mic blocked' }
   if (micStatus === MIC_STATUS.OFF) return { tone: 'off', text: 'Tap to listen' }
@@ -21,7 +23,16 @@ function describe (micStatus, modelStatus) {
  * Start/stop button that shows whether the microphone is hearing anything.
  * The bars follow the live input level, so players can see their voice arrive.
  */
-export function MicIndicator ({ micStatus, modelStatus, level, isListening, onToggle }) {
+interface MicIndicatorProps {
+  micStatus: MicStatus
+  modelStatus: ModelStatus
+  /** Microphone input level, 0 to 1. */
+  level: number
+  isListening: boolean
+  onToggle: () => void
+}
+
+export function MicIndicator ({ micStatus, modelStatus, level, isListening, onToggle }: MicIndicatorProps) {
   const { tone, text } = describe(micStatus, modelStatus)
   const litBars = Math.round(Math.min(1, level * LEVEL_GAIN) * BAR_COUNT)
 

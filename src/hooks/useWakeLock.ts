@@ -6,11 +6,11 @@ import { useEffect } from 'react'
  * The browser drops the lock whenever the page is hidden, so it is requested
  * again each time the page becomes visible.
  */
-export function useWakeLock (active) {
+export function useWakeLock (active: boolean): void {
   useEffect(() => {
     if (!active || !('wakeLock' in navigator)) return
 
-    let lock = null
+    let lock: WakeLockSentinel | null = null
     let cancelled = false
 
     const request = async () => {

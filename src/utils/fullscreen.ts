@@ -7,17 +7,17 @@
  */
 
 /** True when opened from a home screen icon, so there are no browser bars to hide. */
-export function isInstalledApp () {
+export function isInstalledApp (): boolean {
   return window.matchMedia('(display-mode: standalone)').matches ||
     window.matchMedia('(display-mode: fullscreen)').matches ||
     navigator.standalone === true // older iOS
 }
 
-export function canGoFullscreen () {
+export function canGoFullscreen (): boolean {
   return Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled)
 }
 
-function isFullscreen () {
+function isFullscreen (): boolean {
   return Boolean(document.fullscreenElement || document.webkitFullscreenElement)
 }
 
@@ -25,7 +25,7 @@ function isFullscreen () {
  * Enters full screen if the browser allows it. Must be called from a tap.
  * Failing is harmless, so errors are ignored.
  */
-export function enterFullscreen () {
+export function enterFullscreen (): void {
   if (isInstalledApp() || !canGoFullscreen() || isFullscreen()) return
 
   const page = document.documentElement

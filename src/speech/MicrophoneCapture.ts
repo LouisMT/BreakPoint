@@ -1,4 +1,4 @@
-import micWorkletUrl from './micWorklet.js?url'
+import micWorkletUrl from './micWorklet.ts?worker&url'
 
 /** How the microphone is doing, as shown to the player. */
 export const MIC_STATUS = {
@@ -7,6 +7,21 @@ export const MIC_STATUS = {
   LISTENING: 'listening',
   RECONNECTING: 'reconnecting',
   DENIED: 'denied'
+} as const
+
+export type MicStatus = typeof MIC_STATUS[keyof typeof MIC_STATUS]
+
+/** What the microphone worklet sends: 100 ms of audio and its peak level. */
+export interface MicChunk {
+  samples: Float32Array
+  peak: number
+}
+
+interface Callbacks {
+  onAudio: (samples: Float32Array, sampleRate: number) => void
+  /** 0 to 1, about ten times a second. */
+  onLevel: (level: number) => void
+  onStatus: (status: MicStatus) => void
 }
 
 const WATCHDOG_INTERVAL_MS = 1000
@@ -16,7 +31,7 @@ const SILENCE_BEFORE_RECONNECT_MS = 3000
 const MIN_TIME_BETWEEN_RECONNECTS_MS = 2500
 const RECENT_SOUND_MS = 1500
 
-const AUDIO_CONSTRAINTS = {
+const AUDIO_CONSTRAINTS: MediaStreamConstraints = {
   audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
 }
 
@@ -28,27 +43,23 @@ const AUDIO_CONSTRAINTS = {
  * the whole capture pipeline when it has stopped delivering sound.
  */
 export class MicrophoneCapture {
-  /**
-   * @param {object} callbacks
-   * @param {(samples: Float32Array, sampleRate: number) => void} callbacks.onAudio
-   * @param {(level: number) => void} callbacks.onLevel  0 to 1, about ten times a second
-   * @param {(status: string) => void} callbacks.onStatus
-   */
-  constructor ({ onAudio, onLevel, onStatus }) {
-    this.onAudio = onAudio
-    this.onLevel = onLevel
-    this.onStatus = onStatus
+  private readonly callbacks: Callbacks
+  private wanted = false
+  private isOpening = false
+  private lastSoundAt = 0
+  private lastOpenedAt = 0
+  private status: MicStatus = MIC_STATUS.OFF
+  private watchdog: ReturnType<typeof setInterval> | undefined
+  private stream: MediaStream | null = null
+  private context: AudioContext | null = null
+  private chunker: AudioWorkletNode | null = null
 
-    this.wanted = false
-    this.isOpening = false
-    this.lastSoundAt = 0
-    this.lastOpenedAt = 0
-    this.status = MIC_STATUS.OFF
-    this.watchdog = null
+  constructor (callbacks: Callbacks) {
+    this.callbacks = callbacks
   }
 
   /** Must be called from a tap: iOS only allows audio to start after a user gesture. */
-  async start () {
+  async start (): Promise<void> {
     this.wanted = true
     this.setStatus(MIC_STATUS.STARTING)
 
@@ -59,7 +70,7 @@ export class MicrophoneCapture {
     if (this.wanted) this.watchdog = setInterval(() => this.checkHealth(), WATCHDOG_INTERVAL_MS)
   }
 
-  stop () {
+  stop (): void {
     this.wanted = false
     clearInterval(this.watchdog)
     this.close()
@@ -67,17 +78,17 @@ export class MicrophoneCapture {
   }
 
   /** Call when the page becomes visible again, to recover straight away. */
-  wakeUp () {
+  wakeUp (): void {
     if (this.wanted) this.checkHealth()
   }
 
-  setStatus (status) {
+  private setStatus (status: MicStatus): void {
     if (status === this.status) return
     this.status = status
-    this.onStatus(status)
+    this.callbacks.onStatus(status)
   }
 
-  async open () {
+  private async open (): Promise<boolean> {
     this.isOpening = true
     this.lastOpenedAt = performance.now()
     this.close()
@@ -86,18 +97,20 @@ export class MicrophoneCapture {
       // Lets iOS 17+ keep recording while the page plays sound.
       if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'
 
-      this.stream = await navigator.mediaDevices.getUserMedia(AUDIO_CONSTRAINTS)
-      this.context = new AudioContext()
-      await this.context.resume()
-      await this.context.audioWorklet.addModule(micWorkletUrl)
+      const stream = await navigator.mediaDevices.getUserMedia(AUDIO_CONSTRAINTS)
+      this.stream = stream
+      const context = new AudioContext()
+      this.context = context
+      await context.resume()
+      await context.audioWorklet.addModule(micWorkletUrl)
 
-      this.connectGraph()
-      this.watchForInterruptions()
+      this.connectGraph(context, stream)
+      this.watchForInterruptions(context, stream)
       this.lastSoundAt = performance.now()
       return true
     } catch (error) {
       this.close()
-      if (error.name === 'NotAllowedError') {
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
         this.wanted = false
         clearInterval(this.watchdog)
         this.setStatus(MIC_STATUS.DENIED)
@@ -110,37 +123,38 @@ export class MicrophoneCapture {
     }
   }
 
-  connectGraph () {
-    const source = this.context.createMediaStreamSource(this.stream)
-    this.chunker = new AudioWorkletNode(this.context, 'mic-chunker')
-    this.chunker.port.onmessage = ({ data }) => this.handleChunk(data.samples, data.peak)
+  private connectGraph (context: AudioContext, stream: MediaStream): void {
+    const source = context.createMediaStreamSource(stream)
+    const chunker = new AudioWorkletNode(context, 'mic-chunker')
+    chunker.port.onmessage = ({ data }: MessageEvent<MicChunk>) => this.handleChunk(data, context.sampleRate)
+    this.chunker = chunker
 
     // Browsers only run nodes that lead to the speakers, so route through a silent gain.
-    const silence = this.context.createGain()
+    const silence = context.createGain()
     silence.gain.value = 0
 
-    source.connect(this.chunker)
-    this.chunker.connect(silence)
-    silence.connect(this.context.destination)
+    source.connect(chunker)
+    chunker.connect(silence)
+    silence.connect(context.destination)
   }
 
-  watchForInterruptions () {
-    for (const track of this.stream.getAudioTracks()) {
+  private watchForInterruptions (context: AudioContext, stream: MediaStream): void {
+    for (const track of stream.getAudioTracks()) {
       track.onended = () => this.checkHealth()
       track.onmute = () => this.checkHealth()
     }
-    this.context.onstatechange = () => {
-      if (this.wanted && this.context?.state === 'suspended') this.context.resume().catch(() => {})
+    context.onstatechange = () => {
+      if (this.wanted && context.state === 'suspended') context.resume().catch(() => {})
     }
   }
 
-  handleChunk (samples, peak) {
+  private handleChunk ({ samples, peak }: MicChunk, sampleRate: number): void {
     if (peak > 0) this.lastSoundAt = performance.now()
-    this.onLevel(peak)
-    this.onAudio(samples, this.context.sampleRate)
+    this.callbacks.onLevel(peak)
+    this.callbacks.onAudio(samples, sampleRate)
   }
 
-  isBroken () {
+  private isBroken (): boolean {
     const track = this.stream?.getAudioTracks()[0]
     const silentFor = performance.now() - this.lastSoundAt
 
@@ -152,7 +166,7 @@ export class MicrophoneCapture {
       silentFor > SILENCE_BEFORE_RECONNECT_MS
   }
 
-  async checkHealth () {
+  private async checkHealth (): Promise<void> {
     if (!this.wanted || this.isOpening) return
 
     if (this.context?.state === 'suspended') {
@@ -170,7 +184,7 @@ export class MicrophoneCapture {
     this.setStatus(hearingSound ? MIC_STATUS.LISTENING : MIC_STATUS.RECONNECTING)
   }
 
-  close () {
+  private close (): void {
     this.chunker?.disconnect()
     this.chunker = null
 
@@ -186,6 +200,6 @@ export class MicrophoneCapture {
       track.stop()
     }
     this.stream = null
-    this.onLevel(0)
+    this.callbacks.onLevel(0)
   }
 }

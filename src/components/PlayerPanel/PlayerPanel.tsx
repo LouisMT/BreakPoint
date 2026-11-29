@@ -1,21 +1,43 @@
-import { classNames } from '../../utils/classNames.js'
+import type { Side } from '../../game/scoring'
+import { classNames } from '../../utils/classNames'
 import styles from './PlayerPanel.module.css'
 
+export type FeedbackKind = 'point' | 'remove' | 'refused'
+
+/** The last thing that happened on a side, so that half can flash. */
+export interface Feedback {
+  /** New for every event, so the animation replays even for the same kind. */
+  id: string
+  side: Side
+  kind: FeedbackKind
+}
+
 /** Class names for each kind of feedback: [score animation, colour flash]. */
-const FEEDBACK_STYLES = {
+const FEEDBACK_STYLES: Record<FeedbackKind, [string | undefined, string | undefined]> = {
   point: [styles.scorePoint, styles.flashPoint],
   remove: [styles.scoreRemove, styles.flashRemove],
   refused: [styles.scoreRefused, styles.flashRefused]
 }
 
+interface PlayerPanelProps {
+  side: Side
+  /** The side's trigger word, e.g. "red". */
+  word: string
+  score: number
+  gamesWon: number
+  hasBall: boolean
+  /** The last thing that happened on this side, or null. */
+  feedback: Feedback | null
+  onTap: () => void
+}
+
 /**
  * One half of the table: the side's trigger word, its score and its games won.
  *
- * `feedback` describes the last thing that happened on this side
- * ({ id, kind: 'point' | 'remove' | 'refused' }). Using its id as a React key
- * re-mounts the animated elements, so the animation replays every time.
+ * Using the feedback id as a React key re-mounts the animated elements, so the
+ * animation replays every time.
  */
-export function PlayerPanel ({ side, word, score, gamesWon, hasBall, feedback, onTap }) {
+export function PlayerPanel ({ side, word, score, gamesWon, hasBall, feedback, onTap }: PlayerPanelProps) {
   const [scoreAnimation, flashStyle] = feedback ? FEEDBACK_STYLES[feedback.kind] : []
 
   return (

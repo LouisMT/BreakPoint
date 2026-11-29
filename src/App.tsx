@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import styles from './App.module.css'
-import { ControlBar } from './components/ControlBar/ControlBar.jsx'
-import { GameOverBanner } from './components/GameOverBanner/GameOverBanner.jsx'
-import { Scoreboard } from './components/Scoreboard/Scoreboard.jsx'
-import { SettingsDialog } from './components/SettingsDialog/SettingsDialog.jsx'
-import { canRemoveLastPoint, playerOnSide, sideOfPlayer, winner } from './game/scoring.js'
-import { useGame } from './game/useGame.js'
-import { useTimedMessage } from './hooks/useTimedMessage.js'
-import { useWakeLock } from './hooks/useWakeLock.js'
-import { useSettings } from './settings/useSettings.js'
-import { COMMAND, pointPhrase, removePhrase, sideWord } from './speech/commands.js'
-import { useVoiceCommands } from './speech/useVoiceCommands.js'
-import { enterFullscreen } from './utils/fullscreen.js'
+import { ControlBar } from './components/ControlBar/ControlBar'
+import { GameOverBanner } from './components/GameOverBanner/GameOverBanner'
+import type { Feedback, FeedbackKind } from './components/PlayerPanel/PlayerPanel'
+import { Scoreboard } from './components/Scoreboard/Scoreboard'
+import { SettingsDialog } from './components/SettingsDialog/SettingsDialog'
+import { ballHolder, opposite, sideOfPlayer, winner, type Side } from './game/scoring'
+import { useGame } from './game/useGame'
+import { useTimedMessage } from './hooks/useTimedMessage'
+import { useWakeLock } from './hooks/useWakeLock'
+import { useSettings } from './settings/useSettings'
+import { COMMAND, pointPhrase, removePhrase, sideWord, type VoiceCommand } from './speech/commands'
+import { useVoiceCommands } from './speech/useVoiceCommands'
+import { enterFullscreen } from './utils/fullscreen'
 
 const TOAST_DURATION_MS = 2000
 
@@ -22,13 +23,13 @@ export function App () {
   const [toast, showToast] = useTimedMessage(TOAST_DURATION_MS)
 
   // What just happened, and on which side, so that half can flash.
-  const [feedback, setFeedback] = useState(null)
-  const flash = (side, kind) => setFeedback({ id: crypto.randomUUID(), side, kind })
+  const [feedback, setFeedback] = useState<Feedback | null>(null)
+  const flash = (side: Side, kind: FeedbackKind) => setFeedback({ id: crypto.randomUUID(), side, kind })
 
   const gameWinner = winner(game)
-  const wordFor = side => sideWord(settings.presetId, side)
+  const wordFor = (side: Side) => sideWord(settings.presetId, side)
 
-  const scorePoint = side => {
+  const scorePoint = (side: Side) => {
     if (gameWinner !== null) {
       flash(side, 'refused')
       showToast('Game over. Tap “Next game” to continue.')
@@ -39,20 +40,21 @@ export function App () {
   }
 
   const undoLastPoint = () => {
-    if (!canRemoveLastPoint(game)) {
+    // Whoever won the last point is the one who loses it.
+    const lastWinner = ballHolder(game)
+    if (lastWinner === null) {
       showToast('Nothing to remove')
       return
     }
-    // Flash the side that loses the point, before the history changes.
-    const lastWinner = game.history[game.history.length - 1]
+    // Flash that side before the history changes.
     flash(sideOfPlayer(game, lastWinner), 'remove')
     removeLastPoint()
   }
 
-  const handleVoiceCommand = ({ command, side }) => {
-    if (command === COMMAND.POINT) {
-      showToast(`“${pointPhrase(settings.presetId, side)}”`)
-      scorePoint(side)
+  const handleVoiceCommand = (voiceCommand: VoiceCommand) => {
+    if (voiceCommand.command === COMMAND.POINT) {
+      showToast(`“${pointPhrase(settings.presetId, voiceCommand.side)}”`)
+      scorePoint(voiceCommand.side)
     } else {
       showToast(`“${removePhrase(settings.presetId)}”`)
       undoLastPoint()
@@ -94,9 +96,9 @@ export function App () {
 
       {gameWinner !== null && (
         <GameOverBanner
-          winnerWord={wordFor(gameWinner === playerOnSide(game, 0) ? 0 : 1)}
+          winnerWord={wordFor(sideOfPlayer(game, gameWinner))}
           winnerScore={game.scores[gameWinner]}
-          loserScore={game.scores[1 - gameWinner]}
+          loserScore={game.scores[opposite(gameWinner)]}
           onNextGame={nextGame}
         />
       )}

@@ -27,7 +27,7 @@ recognised when tested with synthetic voices in noise:
 All sets use two-word commands: single words were missed more often and
 triggered on chat like "ready" or "yellow card". Besides the standard
 pronunciation, some words also accept Dutch-accented ones (such as "ret" for
-red), see `src/speech/commands.js`. "Remove" replaced "cancel", which the model
+red), see `src/speech/commands.ts`. "Remove" replaced "cancel", which the model
 rarely recognised in real recordings. Tapping a half of the screen
 also adds a point.
 
@@ -35,31 +35,35 @@ also adds a point.
 
 ```sh
 npm install
-npm run dev      # the microphone needs https or localhost
-npm run build    # output in dist/
+npm run dev        # the microphone needs https or localhost
+npm run typecheck  # TypeScript check (also run before every deploy)
+npm run build      # output in dist/
 ```
 
-Every push to `main` builds the app and deploys it to GitHub Pages
-(`.github/workflows/pages.yml`).
+The app is written in TypeScript (strict mode). Every push to `main` type
+checks, builds and deploys it to GitHub Pages (`.github/workflows/pages.yml`).
 
 ## How the code is organised
 
 ```
 src/
-  App.jsx                     wires game, settings and voice together
+  App.tsx                     wires game, settings and voice together
   game/
-    scoring.js                pure table tennis rules (points, ball, winner)
-    useGame.js                game state, saved in localStorage
-  settings/useSettings.js     trigger words and sensitivity, saved in localStorage
+    scoring.ts                pure table tennis rules (points, ball, winner)
+    useGame.ts                game state, saved in localStorage
+  settings/useSettings.ts     trigger words and sensitivity, saved in localStorage
   speech/
-    commands.js               phonemes, word presets, sensitivity levels
-    useVoiceCommands.js       React hook: microphone + spotter → { side, command }
-    MicrophoneCapture.js      mic capture that recovers from iOS interruptions
-    micWorklet.js             AudioWorklet that chunks the mic audio
-    KeywordSpotterClient.js   talks to the worker
-    keywordSpotter.worker.js  runs sherpa-onnx keyword spotting in WebAssembly
+    commands.ts               phonemes, word presets, sensitivity levels
+    useVoiceCommands.ts       React hook: microphone + spotter → { side, command }
+    MicrophoneCapture.ts      mic capture that recovers from iOS interruptions
+    micWorklet.ts             AudioWorklet that chunks the mic audio
+    KeywordSpotterClient.ts   talks to the worker
+    workerMessages.ts         the messages between the app and the worker
+    keywordSpotter.worker.ts  runs sherpa-onnx keyword spotting in WebAssembly
   hooks/                      small reusable hooks (wake lock, storage, timed messages)
-  utils/                      class name joining, full screen helpers
+  utils/                      class name joining, version line, full screen helpers
+  browser.d.ts                types for Safari-only browser features
+  vite-env.d.ts               types for values filled in at build time
   components/                 one folder per component, each with its own CSS module
   styles/
     tokens.css                every colour, size and timing (global)
