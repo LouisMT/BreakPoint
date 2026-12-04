@@ -6,8 +6,10 @@ import { GameOverBanner } from './components/GameOverBanner/GameOverBanner'
 import type { Feedback, FeedbackKind } from './components/PlayerPanel/PlayerPanel'
 import { Scoreboard } from './components/Scoreboard/Scoreboard'
 import { SettingsDialog } from './components/SettingsDialog/SettingsDialog'
-import { ballHolder, opposite, sideOfPlayer, winner, type Side } from './game/scoring'
+import { ballHolder, opposite, playerOnSide, sideOfPlayer, winner, type Side } from './game/scoring'
 import { useGame } from './game/useGame'
+import { submitGameResult } from './results/scoreForm'
+import { usePlayerNames } from './results/usePlayerNames'
 import { useTimedMessage } from './hooks/useTimedMessage'
 import { useWakeLock } from './hooks/useWakeLock'
 import { useSettings } from './settings/useSettings'
@@ -19,6 +21,7 @@ const TOAST_DURATION_MS = 2000
 export function App () {
   const [settings, updateSettings] = useSettings()
   const { game, addPoint, removeLastPoint, swapEnds, nextGame, resetMatch } = useGame()
+  const [playerNames, setPlayerName] = usePlayerNames()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [toast, showToast] = useTimedMessage(TOAST_DURATION_MS)
 
@@ -93,6 +96,16 @@ export function App () {
           winnerWord={playerWord(settings.presetId, gameWinner)}
           winnerScore={game.scores[gameWinner]}
           loserScore={game.scores[opposite(gameWinner)]}
+          players={([0, 1] as const).map(side => {
+            const player = playerOnSide(game, side)
+            return { player, word: playerWord(settings.presetId, player), score: game.scores[player] }
+          })}
+          names={playerNames}
+          onNameChange={setPlayerName}
+          onSave={() => submitGameResult({
+            names: [playerNames[0].trim(), playerNames[1].trim()],
+            scores: game.scores
+          })}
           onNextGame={nextGame}
         />
       )}
