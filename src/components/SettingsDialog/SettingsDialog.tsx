@@ -1,7 +1,7 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
-import type { Side } from '../../game/scoring'
+import type { Player } from '../../game/scoring'
 import type { Settings } from '../../settings/useSettings'
-import { SENSITIVITY_LEVELS, WORD_PRESETS, pointPhrase, removePhrase, sideWord, type PresetId } from '../../speech/commands'
+import { SENSITIVITY_LEVELS, WORD_PRESETS, playerWord, pointPhrase, removePhrase, type PresetId } from '../../speech/commands'
 import { describeAppVersion } from '../../utils/appVersion'
 import { canGoFullscreen, isInstalledApp } from '../../utils/fullscreen'
 import { CloseIcon } from '../icons'
@@ -10,10 +10,10 @@ import styles from './SettingsDialog.module.css'
 
 /** The three phrases for the chosen preset, for the help list. */
 function commandList (presetId: PresetId): Array<{ phrase: string, effect: string }> {
-  const sides: Side[] = [0, 1]
-  const points = sides.map(side => ({
-    phrase: pointPhrase(presetId, side),
-    effect: `+1 for ${sideWord(presetId, side)}`
+  const players: Player[] = [0, 1]
+  const points = players.map(player => ({
+    phrase: pointPhrase(presetId, player),
+    effect: `+1 for ${playerWord(presetId, player)}`
   }))
   const remove = { phrase: removePhrase(presetId), effect: 'Undo the last point' }
 

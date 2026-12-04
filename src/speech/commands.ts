@@ -1,5 +1,5 @@
 import type { KeywordEntry } from '@sherpaw/kws/core'
-import type { Side } from '../game/scoring'
+import type { Player } from '../game/scoring'
 
 /**
  * Voice command definitions.
@@ -12,14 +12,15 @@ import type { Side } from '../game/scoring'
  *   yellow → "yella", and a stressed final o
  *   goal   → shorter vowel ("gall"), and a hard Dutch g ("kole")
  *   remove → "rimove", and a final v said as f ("remoof")
+ *   green  → a hard Dutch g ("kreen")
  * Every combination of the two words' pronunciations is accepted, so a phrase
  * with 2 × 3 pronunciations gives 6 matches.
  */
 const PRONUNCIATIONS = {
   RED: ['R EH1 D', 'R EH1 T'],
   YELLOW: ['Y EH1 L OW0', 'Y EH1 L OW1', 'Y EH1 L AH0'],
-  LEFT: ['L EH1 F T'],
-  RIGHT: ['R AY1 T'],
+  BLUE: ['B L UW1'],
+  GREEN: ['G R IY1 N', 'K R IY1 N'],
   FIRE: ['F AY1 ER0'],
   ICE: ['AY1 S'],
   GOAL: ['G OW1 L', 'G AO1 L', 'K OW1 L'],
@@ -33,26 +34,26 @@ type Word = keyof typeof PRONUNCIATIONS
 /** What a command does, independent of the words used to say it. */
 export const COMMAND = { POINT: 'point', REMOVE: 'remove' } as const
 
-/** A recognised voice command. Remove has no side: it undoes the last point, whichever side won it. */
+/** A recognised voice command. Remove has no player: it undoes the last point, whichever player won it. */
 export type VoiceCommand =
-  | { command: typeof COMMAND.POINT, side: Side }
+  | { command: typeof COMMAND.POINT, player: Player }
   | { command: typeof COMMAND.REMOVE }
 
 interface WordPreset {
   label: string
   /** Shown under the dropdown in Settings. */
   description: string
-  /** [left side, right side] */
-  sideWords: readonly [Word, Word]
+  /** [player 0, player 1]. A word stays with its player when they swap ends. */
+  playerWords: readonly [Word, Word]
   pointWord: Word
 }
 
 /**
- * Trigger word sets. A point is "<side word> <point word>", e.g. "red goal".
+ * Trigger word sets. A point is "<player word> <point word>", e.g. "red goal".
  * Undoing is a single "remove <point word>", e.g. "remove goal", which takes
- * away the most recent point, whichever side won it. ("Cancel" was replaced:
- * the model rarely recognised it in real recordings.) Side word index 0 is the left
- * side of the phone.
+ * away the most recent point, whichever player won it. ("Cancel" was replaced:
+ * the model rarely recognised it in real recordings.) Player word index 0 is the
+ * player who starts on the left; the words follow the players when they swap ends.
  *
  * Every set follows the usual wake word advice: two words (single words were
  * missed more often and fired on chat such as "ready" or "yellow card"), at
@@ -60,30 +61,38 @@ interface WordPreset {
  * ordered by how reliably they were recognised in testing with synthetic
  * voices in noise. Longer or more "distinctive" words (tiger/lion, home/away,
  * north/south, sun/moon) did worse with this small model and were left out.
+ * Left/right was dropped too: the words stay with the players, so after
+ * swapping ends "left" would score for the player on the right.
+ *
+ * Blue / Green follows the same pattern as red / yellow: short, common colour
+ * words whose vowels (UW, IY) differ clearly from each other and from "goal"
+ * and "remove", with hard consonants (B, G) at the start that the model picks
+ * up well, and that are rarely said during a rally. It has not yet been through
+ * the synthetic noise test the other sets were ranked by.
  */
 export const WORD_PRESETS = {
   redYellowGoal: {
     label: 'Red / Yellow · goal',
-    description: 'Most reliable. Say “red goal”, “yellow goal” or “remove goal”. Red is on the left.',
-    sideWords: ['RED', 'YELLOW'],
+    description: 'Most reliable. Say “red goal”, “yellow goal” or “remove goal”. Red starts on the left.',
+    playerWords: ['RED', 'YELLOW'],
     pointWord: 'GOAL'
   },
   redYellowScore: {
     label: 'Red / Yellow · score',
-    description: 'Say “red score”, “yellow score” or “remove score”. Red is on the left.',
-    sideWords: ['RED', 'YELLOW'],
+    description: 'Say “red score”, “yellow score” or “remove score”. Red starts on the left.',
+    playerWords: ['RED', 'YELLOW'],
     pointWord: 'SCORE'
   },
-  leftRightPoint: {
-    label: 'Left / Right · point',
-    description: 'Say “left point”, “right point” or “remove point”. Sides as seen from the phone.',
-    sideWords: ['LEFT', 'RIGHT'],
-    pointWord: 'POINT'
+  blueGreenGoal: {
+    label: 'Blue / Green · goal',
+    description: 'Say “blue goal”, “green goal” or “remove goal”. Blue starts on the left.',
+    playerWords: ['BLUE', 'GREEN'],
+    pointWord: 'GOAL'
   },
   fireIcePoint: {
     label: 'Fire / Ice · point',
-    description: 'Say “fire point”, “ice point” or “remove point”. Fire is on the left.',
-    sideWords: ['FIRE', 'ICE'],
+    description: 'Say “fire point”, “ice point” or “remove point”. Fire starts on the left.',
+    playerWords: ['FIRE', 'ICE'],
     pointWord: 'POINT'
   }
 } as const satisfies Record<string, WordPreset>
@@ -129,15 +138,15 @@ function phraseTokenVariants (firstWord: Word, secondWord: Word): string[][] {
 const REMOVE_LABEL = 'remove'
 const POINT_LABEL_PREFIX = `${COMMAND.POINT}:`
 
-/** The lower-case word a player says for a side, e.g. "red". */
-export function sideWord (presetId: PresetId, side: Side): string {
-  return WORD_PRESETS[presetId].sideWords[side].toLowerCase()
+/** The lower-case name of a player, e.g. "red". It does not change when they swap ends. */
+export function playerWord (presetId: PresetId, player: Player): string {
+  return WORD_PRESETS[presetId].playerWords[player].toLowerCase()
 }
 
-/** The phrase that gives a side a point, e.g. "red goal". */
-export function pointPhrase (presetId: PresetId, side: Side): string {
-  const { sideWords, pointWord } = WORD_PRESETS[presetId]
-  return `${sideWords[side]} ${pointWord}`.toLowerCase()
+/** The phrase that gives a player a point, e.g. "red goal". */
+export function pointPhrase (presetId: PresetId, player: Player): string {
+  const { playerWords, pointWord } = WORD_PRESETS[presetId]
+  return `${playerWords[player]} ${pointWord}`.toLowerCase()
 }
 
 /** The phrase that takes away the last point, e.g. "remove goal". */
@@ -150,11 +159,11 @@ export function removePhrase (presetId: PresetId): string {
  * "remove", so parseLabel() can turn a detection back into a command.
  */
 export function buildKeywords (presetId: PresetId, sensitivityId: SensitivityId): KeywordEntry[] {
-  const { sideWords, pointWord } = WORD_PRESETS[presetId]
+  const { playerWords, pointWord } = WORD_PRESETS[presetId]
   const { threshold, score } = SENSITIVITY_LEVELS[sensitivityId]
 
-  const pointKeywords = sideWords.map((word, side): KeywordEntry => ({
-    label: `${POINT_LABEL_PREFIX}${side}`,
+  const pointKeywords = playerWords.map((word, player): KeywordEntry => ({
+    label: `${POINT_LABEL_PREFIX}${player}`,
     threshold,
     score,
     matches: phraseTokenVariants(word, pointWord).map(tokens => ({ tokens }))
@@ -173,7 +182,7 @@ export function buildKeywords (presetId: PresetId, sensitivityId: SensitivityId)
 /** Turns a keyword label back into a command, or null for a label this app didn't create. */
 export function parseLabel (label: string): VoiceCommand | null {
   if (label === REMOVE_LABEL) return { command: COMMAND.REMOVE }
-  if (label === `${POINT_LABEL_PREFIX}0`) return { command: COMMAND.POINT, side: 0 }
-  if (label === `${POINT_LABEL_PREFIX}1`) return { command: COMMAND.POINT, side: 1 }
+  if (label === `${POINT_LABEL_PREFIX}0`) return { command: COMMAND.POINT, player: 0 }
+  if (label === `${POINT_LABEL_PREFIX}1`) return { command: COMMAND.POINT, player: 1 }
   return null
 }

@@ -11,7 +11,7 @@ import { useGame } from './game/useGame'
 import { useTimedMessage } from './hooks/useTimedMessage'
 import { useWakeLock } from './hooks/useWakeLock'
 import { useSettings } from './settings/useSettings'
-import { COMMAND, pointPhrase, removePhrase, sideWord, type VoiceCommand } from './speech/commands'
+import { COMMAND, playerWord, pointPhrase, removePhrase, type VoiceCommand } from './speech/commands'
 import { useVoiceCommands } from './speech/useVoiceCommands'
 
 const TOAST_DURATION_MS = 2000
@@ -27,7 +27,6 @@ export function App () {
   const flash = (side: Side, kind: FeedbackKind) => setFeedback({ id: crypto.randomUUID(), side, kind })
 
   const gameWinner = winner(game)
-  const wordFor = (side: Side) => sideWord(settings.presetId, side)
 
   const scorePoint = (side: Side) => {
     if (gameWinner !== null) {
@@ -53,8 +52,9 @@ export function App () {
 
   const handleVoiceCommand = (voiceCommand: VoiceCommand) => {
     if (voiceCommand.command === COMMAND.POINT) {
-      showToast(`“${pointPhrase(settings.presetId, voiceCommand.side)}”`)
-      scorePoint(voiceCommand.side)
+      // Words belong to players, so find the side that player is on right now.
+      showToast(`“${pointPhrase(settings.presetId, voiceCommand.player)}”`)
+      scorePoint(sideOfPlayer(game, voiceCommand.player))
     } else {
       showToast(`“${removePhrase(settings.presetId)}”`)
       undoLastPoint()
@@ -90,7 +90,7 @@ export function App () {
 
       {gameWinner !== null && (
         <GameOverBanner
-          winnerWord={wordFor(sideOfPlayer(game, gameWinner))}
+          winnerWord={playerWord(settings.presetId, gameWinner)}
           winnerScore={game.scores[gameWinner]}
           loserScore={game.scores[opposite(gameWinner)]}
           onNextGame={nextGame}

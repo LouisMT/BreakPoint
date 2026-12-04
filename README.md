@@ -10,18 +10,20 @@ Live: https://louismt.github.io/BreakPoint/
 
 | Say             | Does                                  |
 | --------------- | ------------------------------------- |
-| "red goal"      | +1 for red (the left side)            |
-| "yellow goal"   | +1 for yellow (the right side)        |
+| "red goal"      | +1 for red (starts on the left)       |
+| "yellow goal"   | +1 for yellow (starts on the right)   |
 | "remove goal"   | removes the last point, either side   |
 
 Settings has four trigger word sets, ordered by how reliably they were
-recognised when tested with synthetic voices in noise:
+recognised when tested with synthetic voices in noise (Blue / Green is new and
+not yet measured). The words belong to the players, not the sides: after
+swapping ends, red is still red:
 
-| Set                  | Point for left / right       | Undo the last point |
+| Set                  | Point for each player        | Undo the last point |
 | -------------------- | ---------------------------- | ------------------- |
 | Red / Yellow · goal  | "red goal", "yellow goal"    | "remove goal"       |
 | Red / Yellow · score | "red score", "yellow score"  | "remove score"      |
-| Left / Right · point | "left point", "right point"  | "remove point"      |
+| Blue / Green · goal  | "blue goal", "green goal"    | "remove goal"       |
 | Fire / Ice · point   | "fire point", "ice point"    | "remove point"      |
 
 All sets use two-word commands: single words were missed more often and
