@@ -1,5 +1,5 @@
 import { ballHolder, playerOnSide, type Game, type Side } from '../../game/scoring'
-import { sideWord, type PresetId } from '../../speech/commands'
+import { playerWord, type PresetId } from '../../speech/commands'
 import { PlayerPanel, type Feedback } from '../PlayerPanel/PlayerPanel'
 import styles from './Scoreboard.module.css'
 
@@ -25,7 +25,7 @@ export function Scoreboard ({ game, presetId, feedback, onTapSide }: ScoreboardP
           <PlayerPanel
             key={side}
             side={side}
-            word={sideWord(presetId, side)}
+            word={playerWord(presetId, player)}
             score={game.scores[player]}
             gamesWon={game.gamesWon[player]}
             hasBall={playerWithBall === player}

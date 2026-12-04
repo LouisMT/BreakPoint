@@ -1,7 +1,7 @@
 import styles from './GameOverBanner.module.css'
 
 interface GameOverBannerProps {
-  /** The winner's side word, e.g. "red". */
+  /** The winner's trigger word, e.g. "red". */
   winnerWord: string
   winnerScore: number
   loserScore: number

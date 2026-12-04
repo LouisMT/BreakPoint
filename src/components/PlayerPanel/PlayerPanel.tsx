@@ -21,7 +21,7 @@ const FEEDBACK_STYLES: Record<FeedbackKind, [string | undefined, string | undefi
 
 interface PlayerPanelProps {
   side: Side
-  /** The side's trigger word, e.g. "red". */
+  /** The trigger word of the player on this side, e.g. "red". */
   word: string
   score: number
   gamesWon: number
@@ -32,7 +32,7 @@ interface PlayerPanelProps {
 }
 
 /**
- * One half of the table: the side's trigger word, its score and its games won.
+ * One half of the table: the trigger word, score and games won of the player on it.
  *
  * Using the feedback id as a React key re-mounts the animated elements, so the
  * animation replays every time.
