@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import styles from './App.module.css'
 import { ControlBar } from './components/ControlBar/ControlBar'
+import { Confetti } from './components/Confetti/Confetti'
 import { GameOverBanner } from './components/GameOverBanner/GameOverBanner'
 import type { Feedback, FeedbackKind } from './components/PlayerPanel/PlayerPanel'
 import { Scoreboard } from './components/Scoreboard/Scoreboard'
@@ -84,6 +85,8 @@ export function App () {
   return (
     <div className={styles.app}>
       <Scoreboard game={game} presetId={settings.presetId} feedback={feedback} onTapSide={scorePoint} />
+
+      {gameWinner !== null && <Confetti />}
 
       {gameWinner !== null && (
         <GameOverBanner
